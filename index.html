@@ -13,7 +13,7 @@ h1{font-size:20px;margin:6px 0}
 button,select{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid #ccd;background:#fff;color:var(--ink)}
 button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-svg{width:100%;height:auto;display:block}
+svg{width:100%;height:auto;display:block;color:var(--ink);fill:var(--ink)}
 #msg{font-size:20px;font-weight:600;text-align:center;min-height:56px}
 #heard,small{color:var(--mute);font-size:14px}
 #meter{height:8px;background:#e4e6ea;border-radius:4px;overflow:hidden;margin:8px 0}
@@ -35,6 +35,20 @@ input[type=range]{width:100%}
     <button id="skip">Skip</button>
     <span id="score"></span>
   </div>
+</div>
+<div class="card">
+  <b>Songs (moving notes)</b>
+  <div class="row">
+    <select id="song" aria-label="Song"></select>
+    <select id="pace" aria-label="Pace">
+      <option value="wait">Wait for me</option>
+      <option value="tempo">Play in tempo</option>
+    </select>
+  </div>
+  <p><small>Tempo: <span id="bpmv">60</span> beats per minute (for Play in tempo)</small>
+  <input type="range" id="bpm" min="40" max="100" value="60"></p>
+  <label><input type="checkbox" id="names" checked> Show note names</label>
+  <div class="row"><button class="p" id="play">Play song</button><button id="stop">Stop</button></div>
 </div>
 <div class="card">
   <b>Settings</b>
@@ -62,6 +76,22 @@ input[type=range]{width:100%}
     <button id="calReset">Clear</button>
   </div>
   <p id="calInfo"><small></small></p>
+  <b>Saved calibrations</b>
+  <div class="row">
+    <select id="profile" aria-label="Saved calibration"></select>
+    <button id="profDel">Delete</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <input id="profName" placeholder="Name, e.g. Practice room" maxlength="40" style="font:inherit;padding:10px;flex:1;min-width:0">
+    <button class="p" id="profSave">Save</button>
+  </div>
+  <p><small>The last calibration used loads by itself on this phone and browser.</small></p>
+  <details><summary>Backup or restore</summary>
+    <p><small>Copy this code somewhere safe. To restore, paste a code here and tap Restore.</small></p>
+    <textarea id="backup" rows="4" style="width:100%"></textarea>
+    <div class="row"><button id="bkMake">Show backup code</button><button id="bkLoad">Restore</button></div>
+  </details>
+  <p><small id="profMsg"></small></p>
 </div>
 <div class="card"><b>Weakest notes</b><div id="stats"><small>No attempts yet.</small></div>
 <button id="statReset">Reset scores</button></div>
@@ -106,35 +136,50 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){re
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let cal=load('nt_cal',{}), stats=load('nt_stats',{});
 let ctx,an,buf,target=null,flat=false,right=0,tries=0;
-let armed=true,hist=[],floor=1,lockedNote=null,calQueue=[],calReads=[],mode='idle';
+let armed=true,hist=[],floor=1,sfloor=1,lockedNote=null,calQueue=[],calReads=[],mode='idle';
 
 function say(t,c){$('msg').textContent=t;$('msg').className=c||''}
 
 // ---- staff drawing ----
 const STEP=[0,0,1,1,2,3,3,4,4,5,5,6], FSTEP=[0,1,1,2,2,3,4,4,5,5,6,6];
-function draw(m,useFlat){
-  const bass=m!==null&&m<60, base=110+40; // y of bottom staff line
-  const L=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#17202a" stroke-width="1.4"/>`;
+const L=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="1.4"/>`;
+function staffSvg(bass){
+  const base=150;
   let s='';
   for(let i=0;i<5;i++)s+=L(20,base-i*14,300,base-i*14);
-  const P=d=>`<path d="${d}" fill="none" stroke="#17202a" stroke-width="3.2" stroke-linecap="round"/>`;
+  const P=d=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>`;
   if(bass){ // F clef: dot on the F line
     s+=`<circle cx="42" cy="108" r="5"/>`+P('M42 108 C42 86 80 88 78 112 C77 132 58 146 38 156')+
        `<circle cx="88" cy="101" r="3"/><circle cx="88" cy="115" r="3"/>`;
   }else{ // G clef: curl centred on the G line
     s+=P('M58 134 C47 134 45 118 59 116 C75 114 79 142 58 148 C36 152 30 124 46 108 C60 94 72 82 68 68 C64 54 52 70 55 88 L66 160 C69 178 52 180 48 171')+`<circle cx="52" cy="170" r="4"/>`;
   }
-  if(m!==null){
-    const pc=m%12, oct=Math.floor(m/12)-1;
-    const dia=oct*7+(useFlat?FSTEP[pc]:STEP[pc]);
-    const bottom=bass?2*7+4:4*7+2; // G2 or E4
-    const y=base-(dia-bottom)*7;
-    for(let ly=base+14;ly<=y+0.1;ly+=14)s+=L(172,ly,208,ly);
-    for(let ly=base-70;ly>=y-0.1;ly-=14)s+=L(172,ly,208,ly);
-    s+=`<ellipse cx="190" cy="${y}" rx="9.5" ry="6.8" transform="rotate(-20 190 ${y})"/>`;
-    s+=y>base-28?L(199,y-2,199,y-44):L(181,y+2,181,y+44);
-    if([1,3,6,8,10].includes(pc))s+=`<text x="156" y="${y+8}" font-size="26">${useFlat?'♭':'♯'}</text>`;
+  return s;
+}
+// one note at horizontal position x; dur is in beats
+function noteSvg(m,useFlat,x,dur,color,bass){
+  const base=150, pc=m%12, oct=Math.floor(m/12)-1;
+  const dia=oct*7+(useFlat?FSTEP[pc]:STEP[pc]);
+  const bottom=bass?2*7+4:4*7+2; // G2 or E4
+  const y=base-(dia-bottom)*7, up=y>base-28, hollow=dur>=2;
+  let s='';
+  for(let ly=base+14;ly<=y+0.1;ly+=14)s+=L(x-18,ly,x+18,ly);
+  for(let ly=base-70;ly>=y-0.1;ly-=14)s+=L(x-18,ly,x+18,ly);
+  s+=`<ellipse cx="${x}" cy="${y}" rx="${hollow?8.5:9.5}" ry="${hollow?5.8:6.8}" transform="rotate(-20 ${x} ${y})" fill="${hollow?'none':'currentColor'}" stroke="currentColor" stroke-width="${hollow?2.6:0}"/>`;
+  const sx=up?x+9:x-9, sy=up?y-44:y+44;
+  if(dur<4)s+=L(sx,up?y-2:y+2,sx,sy);
+  for(let i=0;i<(dur<0.5?2:dur<1?1:0);i++){
+    const fy=sy+(up?i*9:-i*9);
+    s+=`<path d="M${sx} ${fy} q12 ${up?8:-8} 8 ${up?22:-22}" fill="none" stroke="currentColor" stroke-width="2.4"/>`;
   }
+  if([0.75,1.5,3].includes(dur))s+=`<circle cx="${x+16}" cy="${y-3}" r="2.6"/>`;
+  if([1,3,6,8,10].includes(pc))s+=`<text x="${x-34}" y="${y+8}" font-size="26">${useFlat?'♭':'♯'}</text>`;
+  return color?`<g fill="${color}" style="color:${color}">${s}</g>`:s;
+}
+function draw(m,useFlat){
+  const bass=m!==null&&m<60;
+  let s=staffSvg(bass);
+  if(m!==null)s+=noteSvg(m,useFlat,190,1,null,bass);
   // extra room for high and low ledger lines
   $('staff').setAttribute('viewBox',m!==null&&(m>=88||m<=40)?'0 0 320 240':'0 0 320 220');
   $('staff').innerHTML=s;
@@ -168,8 +213,100 @@ function showStats(){
   $('stats').innerHTML=l.length?l.map(([m,s])=>`<div>${noteName(+m)}: ${s.w} missed of ${s.r+s.w}</div>`).join(''):'<small>No missed notes yet.</small>';
 }
 
+// ---- songs (traditional tunes) ----
+// each token is note:beats, 1 beat when omitted
+const SONGS={
+'Twinkle Twinkle':'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2',
+'Mary Had a Little Lamb':'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4',
+'Ode to Joy':'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:0.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:0.5 C4:2',
+'Frere Jacques':'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2 G4:0.5 A4:0.5 G4:0.5 F4:0.5 E4 C4 G4:0.5 A4:0.5 G4:0.5 F4:0.5 E4 C4 C4 G3 C4:2 C4 G3 C4:2',
+'Jingle Bells':'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:0.5 E4:4 F4 F4 F4:1.5 F4:0.5 F4 E4 E4 E4:0.5 E4:0.5 E4 D4 D4 E4 D4:2 G4:2 E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:0.5 E4:4 F4 F4 F4:1.5 F4:0.5 F4 E4 E4 E4:0.5 E4:0.5 G4 G4 F4 D4 C4:4',
+'Happy Birthday':'G4:0.75 G4:0.25 A4 G4 C5 B4:2 G4:0.75 G4:0.25 A4 G4 D5 C5:2 G4:0.75 G4:0.25 G5 E5 C5 B4 A4 F5:0.75 F5:0.25 E5 C5 D5 C5:2'
+};
+function parseSong(t){
+  let beat=0;
+  return t.split(' ').map(k=>{
+    const [n,d]=k.split(':'), dur=d?+d:1;
+    const m=NAMES.indexOf(n.slice(0,-1))+(+n.slice(-1)+1)*12;
+    const o={m,dur,beat,state:''};beat+=dur;return o;
+  });
+}
+const PX=62, LINE=135, LAG=0.22; // pixels per beat, play line, mic delay in seconds
+let song=[],idx=0,pos=0,t0=0,spb=1,pace='wait',frame=0;
+function songStop(){cancelAnimationFrame(frame);if(mode==='song'){mode='idle';draw(null);say('Song stopped')}}
+function songStart(){
+  cancelAnimationFrame(frame);
+  song=parseSong(SONGS[$('song').value]);idx=0;pace=$('pace').value;
+  spb=60/+$('bpm').value;pos=-4;t0=performance.now()/1000+4*spb;mode='song';
+  say(pace==='wait'?'Play the note on the blue line':'Get ready');
+  window.scrollTo({top:0,behavior:'smooth'});
+  frame=requestAnimationFrame(songFrame);
+}
+const tol=()=>Math.max(0.35,0.4*spb);
+function songFrame(){
+  if(mode!=='song')return;
+  const now=performance.now()/1000;
+  if(pace==='tempo'){
+    pos=(now-t0)/spb;
+    for(const o of song)if(!o.state&&now-LAG>t0+o.beat*spb+tol())o.state='miss';
+    if(pos<0)say(`Get ready: ${Math.ceil(-pos)}`);
+  }else{
+    const goal=idx<song.length?song[idx].beat:pos;
+    pos+=(goal-pos)*0.15;
+  }
+  let s=staffSvg(false)+`<line x1="${LINE}" y1="30" x2="${LINE}" y2="200" stroke="#1f5fbf" stroke-width="3" opacity="0.45"/>`;
+  song.forEach((o,i)=>{
+    const x=LINE+(o.beat-pos)*PX;
+    if(x<112||x>340)return;
+    const c=o.state==='hit'?'#13804a':o.state==='miss'?'#b83227':(pace==='wait'&&i===idx?'#1f5fbf':null);
+    s+=noteSvg(o.m,false,x,o.dur,c,false);
+    if($('names').checked)s+=`<text x="${x}" y="214" font-size="13" text-anchor="middle">${noteName(o.m)}</text>`;
+  });
+  $('staff').setAttribute('viewBox','0 0 320 220');$('staff').innerHTML=s;
+  const last=song[song.length-1];
+  const over=pace==='wait'?idx>=song.length:last.state&&pos>last.beat+last.dur;
+  if(over){
+    const hits=song.filter(o=>o.state==='hit').length;
+    mode='idle';
+    say(pace==='wait'?`Song finished: ${hits} of ${song.length} notes`:`Finished: ${hits} of ${song.length} on time`,'ok');
+    return;
+  }
+  frame=requestAnimationFrame(songFrame);
+}
+function songJudge(n){
+  const same=o=>$('anyoct').checked?n%12===o.m%12:n===o.m;
+  if(pace==='wait'){
+    const o=song[idx];if(!o)return;
+    if(same(o)){o.state='hit';idx++;say('Good: '+noteName(o.m),'ok')}
+    else say(`You played ${noteName(n)}, need ${noteName(o.m)}`,'bad');
+  }else{
+    const t=performance.now()/1000-LAG;
+    const o=song.find(o=>!o.state&&same(o)&&Math.abs(t-(t0+o.beat*spb))<=tol());
+    if(o){o.state='hit';say('Good: '+noteName(o.m),'ok')}
+    else if(pos>-0.5)say(`Heard ${noteName(n)}: wrong note or timing`,'bad');
+  }
+}
+
 // ---- calibration ----
-function calInfo(){$('calInfo').textContent=`${Object.keys(cal).length} key(s) calibrated.`}
+let profiles=load('nt_profiles',{}), active=load('nt_active','');
+const sameCal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const has=n=>Object.prototype.hasOwnProperty.call(profiles,n);
+function calInfo(){
+  const n=Object.keys(cal).length;
+  $('calInfo').textContent=!n?'No calibration in use.':`In use: ${has(active)?active:'unnamed'} (${n} keys)`+(has(active)&&!sameCal(cal,profiles[active])?', changes not saved to this name':'')+'.';
+}
+function listProfiles(){
+  $('profile').length=0;
+  $('profile').add(new Option(Object.keys(profiles).length?'Choose saved…':'Nothing saved yet',''));
+  for(const k of Object.keys(profiles))$('profile').add(new Option(k,k));
+  $('profile').value=has(active)?active:'';
+  $('profName').value=has(active)?active:'';
+}
+function useProfile(name){
+  active=name;cal=name?{...profiles[name]}:cal;
+  save('nt_active',active);save('nt_cal',cal);listProfiles();calInfo();
+}
+const note=t=>$('profMsg').textContent=t;
 function calStart(q){
   if(!ctx){say('Tap Start mic first','bad');return}
   calQueue=q;calReads=[];mode='cal';calAsk();window.scrollTo({top:0,behavior:'smooth'});
@@ -207,7 +344,10 @@ function tick(){
   $('level').style.width=Math.min(100,rms*500)+'%';
   const gate=0.002+(100-+$('sens').value)*0.0004;
   // re-arm after silence or a fresh, louder attack
-  if(rms<gate){armed=true;hist=[];floor=1;return}
+  if(rms<gate){armed=true;hist=[];floor=1;sfloor=1;return}
+  let sq=0;for(let i=buf.length-2048;i<buf.length;i++)sq+=buf[i]*buf[i];
+  const short=Math.sqrt(sq/2048);
+  if(!armed&&mode==='song'){sfloor=Math.min(sfloor,short);if(short>sfloor*1.6){armed=true;hist=[]}}
   if(!armed){floor=Math.min(floor,rms);if(rms>floor*1.7){armed=true;hist=[]}}
   const f=detect(buf,ctx.sampleRate);
   if(!f){hist=[];return}
@@ -217,9 +357,9 @@ function tick(){
   hist.push({n,f});
   // legato playing: a clearly new pitch also counts as a new note
   if(!armed&&hist.length>=6&&n%12!==lockedNote%12){armed=true}
-  if(armed&&hist.length>=4){
-    armed=false;floor=rms;lockedNote=n;
-    if(mode==='quiz')judge(n);else if(mode==='cal')calRead(hist.map(h=>h.f));
+  if(armed&&hist.length>=(mode==='song'?3:4)){
+    armed=false;floor=rms;sfloor=short;lockedNote=n;
+    if(mode==='quiz')judge(n);else if(mode==='cal')calRead(hist.map(h=>h.f));else if(mode==='song')songJudge(n);
   }
 }
 
@@ -228,14 +368,45 @@ for(let m=36;m<=96;m++)$('oneKey').add(new Option(noteName(m),m));
 $('oneKey').value=60;
 $('mic').onclick=startMic;
 $('quiz').onclick=async()=>{await startMic();if(ctx)next()};
-$('skip').onclick=()=>{if(target!==null)next()};
+$('skip').onclick=()=>{
+  if(mode==='song'){if(pace==='wait'&&song[idx]){song[idx].state='miss';idx++}}
+  else if(target!==null)next();
+};
+for(const k in SONGS)$('song').add(new Option(k,k));
+$('bpm').oninput=()=>$('bpmv').textContent=$('bpm').value;
+$('play').onclick=async()=>{await startMic();if(ctx)songStart()};
+$('stop').onclick=songStop;
 $('range').onchange=$('sharps').onchange=()=>{if(mode==='quiz'||mode==='wait')next()};
 $('calAll').onclick=()=>calStart([36,43,48,55,60,67,72,79,84,91,96]);
 $('calOne').onclick=()=>calStart([+$('oneKey').value]);
 $('calStop').onclick=()=>{mode='idle';draw(null);say('Calibration stopped')};
-$('calReset').onclick=()=>{cal={};save('nt_cal',cal);calInfo()};
+$('calReset').onclick=()=>{cal={};active='';save('nt_cal',cal);save('nt_active','');listProfiles();calInfo();note('Calibration cleared. Saved ones are kept.')};
+$('profile').onchange=()=>{const n=$('profile').value;if(!n)return;if(mode==='cal'){mode='idle';draw(null)}useProfile(n);note('Loaded '+n)};
+$('profSave').onclick=()=>{
+  const n=$('profName').value.trim();
+  if(!n){note('Type a name first.');return}
+  if(!Object.keys(cal).length){note('Calibrate first, then save.');return}
+  profiles={...profiles,[n]:{...cal}};save('nt_profiles',profiles);useProfile(n);
+  note(load('nt_profiles',null)?'Saved '+n:'This browser is blocking storage; it will not be kept.');
+};
+$('profDel').onclick=()=>{
+  const n=$('profile').value;if(!n){note('Choose one to delete.');return}
+  if($('profDel').dataset.n!==n){$('profDel').dataset.n=n;$('profDel').textContent='Tap again';return}
+  delete profiles[n];save('nt_profiles',profiles);if(active===n){active='';save('nt_active','')}
+  $('profDel').dataset.n='';$('profDel').textContent='Delete';listProfiles();calInfo();note('Deleted '+n);
+};
+$('bkMake').onclick=()=>{$('backup').value=JSON.stringify({cal,active,profiles});$('backup').select();note('Copy the selected code.')};
+$('bkLoad').onclick=()=>{
+  try{
+    const d=JSON.parse($('backup').value);
+    const ok=c=>c&&typeof c==='object'&&Object.entries(c).every(([k,v])=>+k>=36&&+k<=96&&Number.isFinite(v)&&Math.abs(v)<=50);
+    if(!ok(d.cal)||!Object.values(d.profiles).every(ok))throw 0;
+    profiles={...profiles,...d.profiles};cal=d.cal;active=String(d.active||'');
+    save('nt_profiles',profiles);save('nt_cal',cal);save('nt_active',active);listProfiles();calInfo();note('Restored.');
+  }catch(e){note('That code is not valid.')}
+};
 $('statReset').onclick=()=>{stats={};right=tries=0;$('score').textContent='';save('nt_stats',stats);showStats()};
-draw(null);calInfo();showStats();
+draw(null);listProfiles();calInfo();showStats();
 </script>
 </body>
 </html>
