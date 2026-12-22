@@ -1,0 +1,62 @@
+
+-----
+12-22 11:40:20.894  2883  2918 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-22 11:40:33.254   576   680 D ActivityManager: sync unfroze 3043 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 for 6
+12-22 11:40:33.280   576  1761 W ProcessStats: Tracking association SourceState{afc1e1f com.google.android.googlequicksearchbox:search/10144 ImpBg #7066} whose proc state 6 is better than process ProcessState{91052f9 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/10144 pkg=com.google.android.googlequicksearchbox} proc state 14 (0 skipped)
+12-22 11:40:43.432   576   688 D ActivityManager: freezing 3043 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-22 11:40:44.116  2883  2918 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-22 11:41:17.462  4915  4915 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:41:17.470  4915  4915 I AndroidRuntime: Using default boot image
+12-22 11:41:17.470  4915  4915 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:41:17.522  4915  4915 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 11:41:17.550  4915  4915 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-22 11:41:18.808  4915  4915 D AndroidRuntime: Shutting down VM
+12-22 11:41:26.504  5064  5064 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:41:26.508  5064  5064 I AndroidRuntime: Using default boot image
+12-22 11:41:26.508  5064  5064 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:41:26.566  5064  5064 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 11:41:26.601  5064  5064 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 11:41:28.410  5064  5064 D AndroidRuntime: Shutting down VM
+12-22 11:41:30.309  5099  5099 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:41:30.312  5099  5099 I AndroidRuntime: Using default boot image
+12-22 11:41:30.312  5099  5099 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:41:30.366  5099  5099 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 11:41:30.392  5099  5099 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 11:41:31.425  5099  5099 D AndroidRuntime: Shutting down VM
+12-22 11:41:33.325  5115  5115 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:41:33.329  5115  5115 I AndroidRuntime: Using default boot image
+12-22 11:41:33.329  5115  5115 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:41:33.385  5115  5115 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 11:41:33.411  5115  5115 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 11:41:34.445  5115  5115 D AndroidRuntime: Shutting down VM
+12-22 11:41:37.625  5148  5148 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:41:37.628  5148  5148 I AndroidRuntime: Using default boot image
+12-22 11:41:37.628  5148  5148 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:41:37.684  5148  5148 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 11:41:37.709  5148  5148 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 11:41:38.760  5148  5148 D AndroidRuntime: Shutting down VM
+12-22 11:41:42.511  5173  5173 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:41:42.515  5173  5173 I AndroidRuntime: Using default boot image
+12-22 11:41:42.515  5173  5173 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:41:42.572  5173  5173 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 11:41:42.598  5173  5173 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 11:41:43.622  5173  5173 D AndroidRuntime: Shutting down VM
+12-22 11:41:47.267  2883  2918 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-22 11:42:11.256  2883  2918 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-22 11:42:20.638  2883  2918 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-22 11:43:01.418   576   680 D ActivityManager: sync unfroze 3043 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 for 6
+12-22 11:43:03.985  2883  2918 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-22 11:43:11.751   576   688 D ActivityManager: freezing 3043 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-22 11:43:12.099   576  2645 D ActivityManager: sync unfroze 3043 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 for 6
+12-22 11:43:12.148   576  1903 W ProcessStats: Tracking association SourceState{afc1e1f com.google.android.googlequicksearchbox:search/10144 BTop #7244} whose proc state 2 is better than process ProcessState{91052f9 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/10144 pkg=com.google.android.googlequicksearchbox} proc state 14 (2 skipped)
+12-22 11:43:13.334  2755  2755 E chromium: [ERROR:aw_browser_terminator.cc(154)] Renderer process (2883) crash detected (code -1).
+12-22 11:43:13.381   576  1898 I ActivityManager: Killing 2883:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a209i0 (adj 0): isolated not needed
+12-22 11:43:13.470  2755  4807 W chromium: [WARNING:sync_reader.cc(175)] ASR: No room in socket buffer.: Broken pipe (32)
+12-22 11:43:15.921  5341  5341 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~A7FgVhL9imyX_e2J4feL7g==/com.google.android.webview-aA4PzqsE4T4XRLswmTfsOg==/WebViewGoogle.apk): ok
+12-22 11:43:15.988  5341  5362 E chromium: [1222/114315.984749:ERROR:variations_seed_loader.cc(37)] Seed missing signature.
+12-22 11:43:15.991  5341  5362 I chromium: [1222/114315.989038:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-22 11:43:16.092   576   615 I ActivityManager: Start proc 5378:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {io.github.kindar29.noteadventure/org.chromium.content.app.SandboxedProcessService0:0}
+12-22 11:43:16.162  5378  5378 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-22 11:43:16.169  5341  5392 W chromium: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-22 11:43:16.339  5378  5405 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-22 11:43:16.339  5378  5405 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.

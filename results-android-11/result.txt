@@ -1,0 +1,50 @@
+Android 11 API 30 Physical size: 1080x2280 Physical density: 440
+PASS installs Performing Streamed Install
+Success
+Mozilla/5.0 (Linux; Android 11; sdk_gphone_x86_64 Build/RSR1.240422.006; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/83.0.4103.106 Mobile Safari/537.36
+PASS game starts 
+PASS own typeface loads 
+PASS page is secure 
+PASS no internet permission 
+page 393x751 at 2.75
+PASS Android asks for the microphone 
+PASS after "no": explains and offers settings 
+PASS opens the settings page 
+PASS Android asks again 
+PASS real microphone opens 
+sound level from the microphone 0
+PASS pauses when you leave the app 
+PASS Back leaves the round 
+song twinkle: 2.0 notes a second, freed 42 of 42, first try 42
+PASS hears a song at 2 notes a second 
+song rooftop: 2.8 notes a second, freed 50 of 50, first try 50
+PASS hears a song at 2.8 notes a second 
+two hands, level 15-3: {"seconds": 11.5, "freed": 46, "first": 46, "of": 46, "over": true, "again": 0, "wrong": 0, "together": 23, "pairs": 23}
+PASS hears two hands in level 15-3 
+two hands, level 16-1: {"seconds": 15.8, "freed": 50, "first": 50, "of": 50, "over": true, "again": 0, "wrong": 0, "together": 17, "pairs": 17}
+PASS hears two hands in level 16-1 
+two hands, level 15-4: {"seconds": 26.1, "freed": 66, "first": 66, "of": 66, "over": true, "again": 0, "wrong": 0, "together": 10, "pairs": 10}
+PASS hears two hands in level 15-4 
+PASS Android shows its file picker mResumedActivity: ActivityRecord{7384850 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity t9}
+  ResumedActivity: ActivityRecord{7384850 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity t9}
+PASS the app reads the chosen file 
+hands: Right (high, 14 notes) / Left (low, 4 notes)
+PASS keeps the song from the file [{"id":"memxymv1w2","t":"note-test","by":"You","lv":3,"bar":4,"bpm":120,"n":"E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:2 D4:2","l":"C3:4 G3:4 E3:4 G2:4","count":14,"clef":"treble"}]
+song from the file: {"seconds": 8.3, "freed": 18, "first": 18, "of": 18, "over": true, "again": 0, "wrong": 0, "together": 4, "pairs": 4}
+PASS plays the song from the file 
+PASS listens with the band 
+PASS writes down a song played once 64 62 60 62 64
+PASS keeps the song 
+pictures a second while playing (emulator without a graphics chip): 9
+nonstop for 30 s: {"seconds": 30, "freed": 59, "over": false, "speed": [1.01, 1.05, 1.09, 1.13], "why": ""}
+PASS nonstop runs and gets faster 
+one listening step takes 0.7 ms
+PASS a wrong key ends the run 
+PASS still the same page after turning 
+PASS back at the menu 
+PASS Back at the menu closes the app mResumedActivity: ActivityRecord{ea38334 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+  ResumedActivity: ActivityRecord{ea38334 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+PASS no errors in the page 
+PASS progress is kept 736
+PASS no crash 
+RESULT OK

@@ -1,0 +1,62 @@
+
+-----
+12-22 11:40:53.511  2663  2695 I chromium: [INFO:audio_latency.cc(180)] audioHardwareBufferSize = 4360
+12-22 11:41:27.527  5407  5520 W chromium: [1222/114127.525072:WARNING:url_request_context_config.cc(715)] Unrecognized Cronet experimental option "enable_telemetry" with params "true
+12-22 11:41:27.527  5407  5520 W chromium: 
+12-22 11:41:31.514  5554  5554 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:41:31.527  5554  5554 I AndroidRuntime: Using default boot image
+12-22 11:41:31.527  5554  5554 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:41:31.659  5554  5554 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 11:41:31.779  5554  5554 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-22 11:41:33.544  5554  5554 D AndroidRuntime: Shutting down VM
+12-22 11:41:41.180  5685  5685 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:41:41.183  5685  5685 I AndroidRuntime: Using default boot image
+12-22 11:41:41.183  5685  5685 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:41:41.243  5685  5685 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 11:41:41.271  5685  5685 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 11:41:42.460  5685  5685 D AndroidRuntime: Shutting down VM
+12-22 11:41:44.369  5704  5704 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:41:44.373  5704  5704 I AndroidRuntime: Using default boot image
+12-22 11:41:44.373  5704  5704 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:41:44.435  5704  5704 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 11:41:44.463  5704  5704 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 11:41:45.498  5704  5704 D AndroidRuntime: Shutting down VM
+12-22 11:41:47.416  5722  5722 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:41:47.420  5722  5722 I AndroidRuntime: Using default boot image
+12-22 11:41:47.420  5722  5722 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:41:47.479  5722  5722 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 11:41:47.508  5722  5722 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 11:41:48.538  5722  5722 D AndroidRuntime: Shutting down VM
+12-22 11:41:51.855  5754  5754 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:41:51.861  5754  5754 I AndroidRuntime: Using default boot image
+12-22 11:41:51.861  5754  5754 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:41:51.940  5754  5754 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 11:41:51.983  5754  5754 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 11:41:53.034  5754  5754 D AndroidRuntime: Shutting down VM
+12-22 11:41:56.824  5832  5832 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:41:56.828  5832  5832 I AndroidRuntime: Using default boot image
+12-22 11:41:56.828  5832  5832 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:41:56.891  5832  5832 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 11:41:56.920  5832  5832 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 11:41:57.951  5832  5832 D AndroidRuntime: Shutting down VM
+12-22 11:42:02.160  2663  2695 I chromium: [INFO:audio_latency.cc(180)] audioHardwareBufferSize = 4360
+12-22 11:42:26.103  2663  2695 I chromium: [INFO:audio_latency.cc(180)] audioHardwareBufferSize = 4360
+12-22 11:42:36.901  2663  2695 I chromium: [INFO:audio_latency.cc(180)] audioHardwareBufferSize = 4360
+12-22 11:43:21.383  2663  2695 I chromium: [INFO:audio_latency.cc(180)] audioHardwareBufferSize = 4360
+12-22 11:43:34.964  2576  2576 E chromium: [ERROR:aw_browser_terminator.cc(165)] Renderer process (2663) crash detected (code -1).
+12-22 11:43:34.966   663  1861 I ActivityManager: Killing 2663:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i0 (adj 0): isolated not needed
+12-22 11:43:35.085  2576  5957 W chromium: [WARNING:sync_reader.cc(148)] ASR: No room in socket buffer.: Broken pipe (32)
+12-22 11:43:37.211  6028  6028 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~bmU5_-UEqASUbpA7dylS8g==/com.google.android.webview-AcmwL43Wgig4o2U6sdZ3qw==/WebViewGoogle.apk): ok
+12-22 11:43:37.292  6028  6048 E chromium: [1222/114337.237356:ERROR:variations_seed_loader.cc(39)] Seed missing signature.
+12-22 11:43:37.293  6028  6048 I chromium: [INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-22 11:43:37.390  6028  6055 W chromium: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-22 11:43:37.407   663  1191 I ActivityManager: Start proc 6061:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {io.github.kindar29.noteadventure/org.chromium.content.app.SandboxedProcessService0:0}
+12-22 11:43:37.476  6061  6061 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-22 11:43:37.779  6028  6054 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.kindar29.noteadventure/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-22 11:43:37.779  6028  6054 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-22 11:43:37.787  6028  6058 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.kindar29.noteadventure/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-22 11:43:37.792  6028  6058 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-22 11:43:38.006  6061  6078 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-22 11:43:38.006  6061  6078 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-22 11:43:38.006  6061  6078 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-22 11:43:38.234  6028  6085 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)

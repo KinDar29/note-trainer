@@ -1,0 +1,62 @@
+
+-----
+12-22 11:40:56.020  6617  6617 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-22 11:40:56.024  6617  6617 D AndroidRuntime: Shutting down VM
+12-22 11:40:58.273  6638  6638 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:40:58.275  6638  6638 I AndroidRuntime: Using default boot image
+12-22 11:40:58.275  6638  6638 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:40:58.335  6638  6638 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 11:40:59.386  6638  6638 D AndroidRuntime: Shutting down VM
+12-22 11:40:59.851  6658  6658 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:40:59.852  6658  6658 I AndroidRuntime: Using default boot image
+12-22 11:40:59.852  6658  6658 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:40:59.904  6658  6658 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-22 11:40:59.910  6658  6658 D AndroidRuntime: Shutting down VM
+12-22 11:41:03.084  6679  6679 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:41:03.086  6679  6679 I AndroidRuntime: Using default boot image
+12-22 11:41:03.086  6679  6679 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:41:03.149  6679  6679 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 11:41:04.172  6679  6679 D AndroidRuntime: Shutting down VM
+12-22 11:41:04.635  6698  6698 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:41:04.636  6698  6698 I AndroidRuntime: Using default boot image
+12-22 11:41:04.636  6698  6698 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:41:04.686  6698  6698 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-22 11:41:04.690  6698  6698 D AndroidRuntime: Shutting down VM
+12-22 11:41:13.201  6717  6717 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:41:13.203  6717  6717 I AndroidRuntime: Using default boot image
+12-22 11:41:13.203  6717  6717 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:41:13.258  6717  6717 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-22 11:41:13.262  6717  6717 D AndroidRuntime: Shutting down VM
+12-22 11:41:14.017  6732  6732 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:41:14.019  6732  6732 I AndroidRuntime: Using default boot image
+12-22 11:41:14.019  6732  6732 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:41:14.070  6732  6732 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 11:41:15.096  6732  6732 D AndroidRuntime: Shutting down VM
+12-22 11:41:15.569  6752  6752 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:41:15.571  6752  6752 I AndroidRuntime: Using default boot image
+12-22 11:41:15.571  6752  6752 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:41:15.623  6752  6752 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-22 11:41:15.627  6752  6752 D AndroidRuntime: Shutting down VM
+12-22 11:41:18.180  3503  3536 I chromium: [INFO:audio_latency.cc(143)] audioHardwareBufferSize = 2048
+12-22 11:41:40.219  3503  3536 I chromium: [INFO:audio_latency.cc(143)] audioHardwareBufferSize = 2048
+12-22 11:41:47.733  3503  3536 I chromium: [INFO:audio_latency.cc(143)] audioHardwareBufferSize = 2048
+12-22 11:42:28.967  3503  3536 I chromium: [INFO:audio_latency.cc(143)] audioHardwareBufferSize = 2048
+12-22 11:42:33.123  7336  7336 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:42:33.161  7336  7336 I AndroidRuntime: Using default boot image
+12-22 11:42:33.161  7336  7336 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:42:33.295  7336  7336 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-22 11:42:33.685  7336  7336 D AndroidRuntime: Shutting down VM
+12-22 11:42:35.072  7351  7351 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:42:35.076  7351  7351 I AndroidRuntime: Using default boot image
+12-22 11:42:35.076  7351  7351 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:42:35.220  7351  7351 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-22 11:42:35.782  7351  7351 D AndroidRuntime: Shutting down VM
+12-22 11:42:39.069  7373  7373 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 11:42:39.071  7373  7373 I AndroidRuntime: Using default boot image
+12-22 11:42:39.071  7373  7373 I AndroidRuntime: Leaving lock profiling enabled
+12-22 11:42:39.132  7373  7373 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-22 11:42:39.136  7373  7373 D AndroidRuntime: Shutting down VM
+12-22 11:42:39.714   523  1875 I ActivityManager: Killing 3503:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a167i0 (adj 0): isolated not needed
+12-22 11:42:39.725  3442  3442 E chromium: [ERROR:aw_browser_terminator.cc(125)] Renderer process (3503) crash detected (code -1).
+12-22 11:42:43.011   523   571 I ActivityManager: Start proc 7447:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {io.github.kindar29.noteadventure/org.chromium.content.app.SandboxedProcessService0:0}
+12-22 11:42:43.017  7414  7461 W chromium: [WARNING:dns_config_service_posix.cc(341)] Failed to read DnsConfig.
