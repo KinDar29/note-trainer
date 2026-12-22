@@ -38,8 +38,9 @@ def shot(name):
     open(f'{OUT}/{name}.png', 'wb').write(raw)
 
 
-def tap_text(pattern, tries=6):
-    """Taps a button of Android itself, for example in the permission question."""
+def tap_text(pattern, tries=6, hold=0, up=0):
+    """Taps a button of Android itself, for example in the permission question.
+    hold: keep the finger down for so many milliseconds; up: tap so many pixels above the text."""
     for _ in range(tries):
         sh('uiautomator dump /sdcard/w.xml')
         x = sh('cat /sdcard/w.xml')
@@ -47,7 +48,8 @@ def tap_text(pattern, tries=6):
             if re.search(pattern, node):
                 b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
                 l, t, r, d = map(int, b.groups())
-                sh(f'input tap {(l + r) // 2} {(t + d) // 2}')
+                x, y = (l + r) // 2, (t + d) // 2 - up
+                sh(f'input swipe {x} {y} {x} {y} {hold}' if hold else f'input tap {x} {y}')
                 return True
         time.sleep(1)
     return False
@@ -207,10 +209,10 @@ if not found:
     tap_text(r'(?i)content-desc="(show roots|open navigation drawer|[^"]*roots[^"]*)"', 2); time.sleep(1.5); shot('08f-places')
     tap_text(r'(?i)text="downloads?"', 2); time.sleep(2.5); shot('08g-downloads'); found = tap_text(r'(?i)text="note-test\.mid"', 3)
 if found:
-    # a tap can be lost while the picker is still moving
-    for _ in range(3):
+    # the picker of Android 11 does not react to a tap without any length, so press like a finger
+    for hold, up in ((90, 0), (90, 180), (160, 90)):
         read = p.wait("document.getElementById('mr')", 6)
-        if read or not tap_text(r'(?i)text="note-test\.mid"', 2): break
+        if read or not tap_text(r'(?i)text="note-test\.mid"', 2, hold, up): break
     read = read or p.wait("document.getElementById('mr')", 6)
     check('the app reads the chosen file', read); time.sleep(.6); shot('08h-midi')
     out('hands:', p.js("[...document.querySelectorAll('#sheet select')].map(s=>s.selectedOptions[0].text).join(' / ')"))
