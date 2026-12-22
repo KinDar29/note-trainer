@@ -118,7 +118,7 @@ if chrome < 80:
     # a WebView this old cannot run the game: it must say so instead of staying blank
     check('old WebView: shows how to update', 'Update needed' in p.js('document.body.innerText'))
     out('RESULT', 'FAILED ' + ', '.join(bad) if bad else 'OK'); sys.exit(1 if bad else 0)
-check('game starts', p.js('window.NoteAdventure&&NoteAdventure.version') == '2.0.1')
+check('game starts', p.js('window.NoteAdventure&&NoteAdventure.version') == '2.1.0')
 check('own typeface loads', p.wait("document.fonts.check('700 20px Grandstander')"))
 check('page is secure', p.js('window.isSecureContext'))
 check('no internet permission', 'android.permission.INTERNET' not in sh(f'dumpsys package {PKG}'))
@@ -156,7 +156,7 @@ p.js("localStorage.setItem('nt_set',JSON.stringify({ok:true,unlock:true}))"); p.
 
 
 def song(sid, gap, over):
-    p.js(f"document.querySelector('#nav [data-t=songs]').click();document.querySelector('.song[data-id=\"{sid}\"]').click();document.getElementById('a1').click()")
+    p.js(f"document.querySelector('#nav [data-t=songs]').click();document.querySelector('.tile[data-g=\"'+Songs.byId['{sid}'].g+'\"]').click();document.querySelector('.song[data-id=\"{sid}\"]').click();document.getElementById('a1').click()")
     p.wait("NoteAdventure.round&&NoteAdventure.round.type==='song'&&!NoteAdventure.round.paused")
     time.sleep(.6); secs = p.js(f'playAll({gap},{over})'); time.sleep(secs / 2); shot('08-song-' + sid); time.sleep(secs / 2 + 1.2)
     r = p.js("(()=>{const r=NoteAdventure.round;return r&&{freed:r.freed,first:r.clean,of:r.notes.length,over:r.over}})()")
@@ -167,7 +167,20 @@ def song(sid, gap, over):
 
 
 r = song('twinkle', .5, .04); check('hears a song at 2 notes a second', r['freed'] >= r['of'] - 1)
-r = song('jingle', .36, .03); check('hears a song at 2.8 notes a second', r['freed'] >= r['of'] - 3)
+r = song('rooftop', .36, .03); check('hears a song at 2.8 notes a second', r['freed'] >= r['of'] - 3)
+
+# ------------------------------------------------ the band, and a song of one's own
+p.js("document.querySelector('#nav [data-t=songs]').click()"); time.sleep(.4); shot('08a-styles')
+p.js("document.querySelector('.tile[data-g=rock]').click();document.querySelector('.song[data-id=punk]').click();document.getElementById('a4').click()"); time.sleep(7); shot('08b-band')
+check('listens with the band', p.js("NoteAdventure.round&&NoteAdventure.round.type==='listen'&&NoteAdventure.round.i") or 0)
+p.js('goBack()'); time.sleep(.4); p.js('goBack()'); time.sleep(.4)
+p.js("document.querySelector('#nav [data-t=songs]').click();document.querySelector('.tile[data-g=me]').click();document.getElementById('m1').click()")
+p.wait("NoteAdventure.round&&NoteAdventure.round.type==='write'&&!NoteAdventure.round.paused"); time.sleep(.6)
+for m in (64, 62, 60, 62, 64): p.js(f'press({m},.3)'); time.sleep(.6)
+time.sleep(.6); got = p.js("NoteAdventure.round.keys.join(' ')"); check('writes down a song played once', got == '64 62 60 62 64', got); shot('08c-my-song')
+p.js("document.getElementById('fin').click();document.getElementById('y').click()"); time.sleep(.5)
+check('keeps the song', p.js("JSON.parse(localStorage.getItem('nt_own')).length") == 1); shot('08d-saved'); p.js("document.getElementById('cl').click()")
+
 p.js("document.querySelector('#nav [data-t=nonstop]').click()"); time.sleep(.3); shot('09-nonstop-menu'); p.js("document.getElementById('ns').click()")
 p.wait("NoteAdventure.round&&NoteAdventure.round.type==='nonstop'&&!NoteAdventure.round.paused")
 fps = p.js("new Promise(d=>{let n=0,t=performance.now();const f=()=>{n++;performance.now()-t<3000?requestAnimationFrame(f):d(Math.round(n/3))};f()})")

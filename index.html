@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div id="home">
@@ -43,21 +43,22 @@
   <div id="foot">
     <div id="say"><span id="pal"></span><p aria-live="polite"></p><span id="mic" aria-hidden="true"></span></div>
     <div id="piano" aria-hidden="true"></div>
-    <button id="skip" class="plain">Skip this bird</button>
+    <div id="acts"><button id="skip" class="plain">Skip this bird</button><button id="fin" class="key go" hidden>Save the song</button></div>
   </div>
 </div>
 
 <div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <noscript>Note Adventure needs JavaScript.</noscript>
 
-<script src="js/songs.js?v=6"></script>
-<script src="js/levels.js?v=6"></script>
-<script src="js/glyphs.js?v=6"></script>
-<script src="js/art.js?v=6"></script>
-<script src="js/judge.js?v=6"></script>
-<script src="js/detector.js?v=6"></script>
-<script src="js/stage.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/songs.js?v=7"></script>
+<script src="js/levels.js?v=7"></script>
+<script src="js/glyphs.js?v=7"></script>
+<script src="js/art.js?v=7"></script>
+<script src="js/judge.js?v=7"></script>
+<script src="js/detector.js?v=7"></script>
+<script src="js/stage.js?v=7"></script>
+<script src="js/band.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
 <script>
 // plain old JavaScript on purpose: a browser too old for the game still shows this
 if(!window.NoteAdventure)document.body.innerHTML='<div style="font:18px/1.5 sans-serif;padding:32px;max-width:420px;margin:0 auto;color:#1b2a49"><h1 style="font-size:26px">Update needed<\/h1><p>This browser is too old for Note Adventure. Open the Play Store, update <b>Android System WebView<\/b> and <b>Chrome<\/b>, then open the game again.<\/p><\/div>';

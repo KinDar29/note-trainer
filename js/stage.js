@@ -6,6 +6,7 @@ const INK=Art.INK, LETTERS='CDEFGAB';
 const COLOR=['#e0343f','#e86f12','#b98a00','#2f9a49','#0c8d9d','#2b67d9','#8548cf'];
 const PLAIN='#24365f';
 const GAP=d=>d<=.25?2.9:d<=.5?3.3:d<=.75?3.8:d<=1?4:d<=1.5?4.6:d<=2?5.2:d<=3?6:6.8;
+const third=d=>Math.abs(d*3-Math.round(d*3))<.02&&Math.abs(d*4-Math.round(d*4))>.02;     // one note of a triplet
 const GATE=5.4;                       // where Muning waits, in wire gaps from the left
 const paths={};const path=n=>paths[n]||(paths[n]=new Path2D(Glyphs[n].d));
 const calm=()=>root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -68,7 +69,9 @@ class Stage{
     const sx=x+(up?.62:-.62)*S,midY=base-2*S,end=n.dur<4?(up?Math.min(y-3.3*S,Math.abs(n.step-mid)>7?midY:1e9):Math.max(y+3.3*S,Math.abs(n.step-mid)>7?midY:-1e9)):y;
     if(n.dur<4){
       c.strokeStyle=col;c.lineWidth=Math.max(1.6,S*.14);c.beginPath();c.moveTo(sx,y+(up?-.12:.12)*S);c.lineTo(sx,end);c.stroke();
-      if(n.dur<1)this.glyph((n.dur<.5?'flag16':'flag8')+(up?'Up':'Down'),sx-(up?.05:.05)*S,end,1,col);
+      const tr=third(n.dur);
+      if(tr?n.dur<.6:n.dur<1)this.glyph((n.dur<.5&&!tr?'flag16':'flag8')+(up?'Up':'Down'),sx-(up?.05:.05)*S,end,1,col);
+      if(tr){c.fillStyle=col;c.font=`italic 800 ${1.15*S}px Grandstander, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('3',sx,end+(up?-.75:.85)*S)}
     }
     const acc=n.acc>0?'sharp':n.acc<0?'flat':n.nat?'natural':null;
     if(acc)this.glyph(acc,x-(up?1.95:2.15)*S,y,1.08,col);
@@ -133,7 +136,7 @@ class Stage{
     // birds
     const n=g.notes,i=g.i,shake=time-g.shakeT<.35?Math.sin((time-g.shakeT)*70)*S*.22*(1-(time-g.shakeT)/.35):0;
     for(let k=Math.min(n.length-1,i+18);k>=i;k--){
-      let x=X(n[k].x);if(x>W+3*S)continue;const next=k===i&&!g.over;
+      let x=X(n[k].x);if(x>W+3*S||g.write&&x<4.6*S)continue;const next=k===(g.write?n.length-1:i)&&!g.over;
       if(next&&g.moving)x=Math.max(x,(GATE-.1)*S);
       const help=g.help(k);
       this.bird(n[k],x+(next?shake:0),{color:help.color?COLOR[((n[k].step%7)+7)%7]:PLAIN,halo:next,time,letter:help.letter?g.name(n[k]):null,big:next,blink:(time*.9+k*.37)%3.1<.12});
@@ -141,7 +144,7 @@ class Stage{
     if(g.ghost&&time-g.ghost.t<1.5){c.globalAlpha=.5*Math.min(1,(1.5-(time-g.ghost.t))*2);this.bird(g.ghost.n,X(n[i]?n[i].x:g.cam+8)-2.7*S,{color:'#7c879e',time,letter:g.name(g.ghost.n)});c.globalAlpha=1}
     // Muning sits on the top wire, just past the clef
     const near=n[i]?X(n[i].x)/S-GATE:9,h=Math.min(4.5*S,y0-4),feet=y0+.1*S;
-    if(h>16&&g.type!=='check'&&g.type!=='cal'){
+    if(h>16&&g.type!=='check'&&g.type!=='cal'&&g.type!=='write'){
       const pose=g.over?(g.won?'dizzy':'sit'):!g.moving?'sleep':near<2.6?'pounce':'crouch';
       this.cat(pose,2.7*S+(pose==='pounce'?Math.sin(time*16)*S*.08:0),feet,h);
       if(pose==='sleep'){c.fillStyle=INK;for(let z=0;z<3;z++){const q=(time*.45+z/3)%1;c.globalAlpha=(1-q)*.8;c.font=`700 ${(.7+.5*q)*S}px Grandstander, sans-serif`;c.fillText('z',2.7*S+h*1.12+q*S*1.1,feet-h*.62-q*S*1.7)}c.globalAlpha=1}
@@ -165,27 +168,29 @@ class Game{
     if(title)this.titles.push({at:this.notes.length,title});
     list.forEach((n,k)=>{if(n.acc||n.nat)x+=.8;const clef=n.clef||(this.clef==='grand'?(n.m<60?'bass':'treble'):this.clef);this.notes.push({...n,clef,x});this.keys.push(n.m);x+=GAP(n.dur)});
     this.end=x;
-    if(this.cam<-1e8)this.cam=this.moving?this.notes[0].x-this.lead()-6:this.notes[0].x-this.anchor()-7;
+    if(this.cam<-1e8&&this.notes.length)this.cam=this.moving?this.notes[0].x-this.lead()-6:this.notes[0].x-this.anchor()-7;
   }
   units(){return this.stage.W?this.stage.W/this.stage.S:22}
   anchor(){return Math.min(9.4,this.units()*.42)}
   lead(){return this.units()*.66}
   // letters and colours for bird k; after two wrong tries the letter appears anyway
   help(k){const n=this.notes[k],f=n.fresh;return {letter:this.letters||f||(this.tries[k]||0)>=2,color:this.colors||this.letters||f}}
-  target(){return this.over||this.paused||this.i>=this.notes.length?null:this.notes[this.i]}
+  target(){return this.over||this.paused||this.write||this.i>=this.notes.length?null:this.notes[this.i]}
 
   update(dt,time){
     if(this.paused)return;
     this.t+=dt;this.time=time;const n=this.notes;
     if(this.over){this.cam+=dt*.4;return}
+    // writing a song: the newest bird stays in view, the oldest ones scroll away
+    if(this.write){const l=n[n.length-1],to=(l?l.x:0)-this.units()*.66;this.i=Math.max(0,n.length-16);if(l)this.cam+=(to-this.cam)*(1-Math.exp(-dt*7));return}
     if(this.more&&n.length-this.i<30)this.more(this);
     if(this.seconds){const s=this.seconds-this.t;this.ui.clock(Math.max(0,Math.ceil(s)));if(s<=0){this.finish(true);return}}
-    if(this.i>=n.length){this.finish(true);return}
+    if(this.i>=n.length){if(this.listen&&(time-this.t0)*this.bpm/60<(this.beats||0))return;this.finish(true);return}
     const x=n[this.i].x;
     if(this.listen){
       const beat=(time-this.t0)*this.bpm/60;
       while(this.i<n.length&&beat>=n[this.i].beat)this.free(1,true);
-      if(this.i>=n.length){this.i=n.length;return}
+      if(this.i>=n.length)return;
       this.cam+=(n[this.i].x-this.anchor()-this.cam)*(1-Math.exp(-dt*6));return;
     }
     if(!this.moving){this.cam+=(x-this.anchor()-this.cam)*(1-Math.exp(-dt*7));this.quiet+=dt;if(this.quiet>9){this.quiet=0;this.ui.stuck(n[this.i])}return}

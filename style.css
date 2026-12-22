@@ -51,6 +51,7 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolli
 /* today's quests */
 #today{padding:14px 14px 12px;background:#fff}
 #today .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#today .goal+.head{margin-top:12px}
 .goal{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:8px 0 6px}
 .goal+.goal{border-top:1.5px solid #dfe8f3}
 .goal .bar{grid-column:1/-1}
@@ -79,6 +80,22 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolli
 .lv.next .box{animation:nod 1.6s ease-in-out infinite}
 @keyframes nod{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 @media(min-width:700px){.wires{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}.wire+.wire{margin-top:0}}
+
+/* the shelves of the song list, one style on each */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:16px 10px;margin-top:14px}
+.tile{display:flex;flex-direction:column;text-align:left;line-height:1.15}
+.tile .art{position:relative;display:grid;place-items:center;aspect-ratio:1.28;border:2.5px solid var(--ink);border-radius:10px;margin-bottom:5px}
+.art svg{height:78%;overflow:visible}
+@media(min-width:600px) and (min-height:500px){.tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+.tile:active .art{transform:translateY(3px)}
+.tile b{display:block;font-size:16px}
+.tile em,.song em{font-style:normal;font-weight:800;font-size:13px;line-height:1;background:var(--mango);border:2px solid var(--ink);border-radius:6px;padding:3px 6px 1px;white-space:nowrap}
+.tile em{position:absolute;top:-8px;right:-4px}
+.song em{font-size:12px;padding:2px 5px 0;margin-left:3px}
+.shelf{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.shelf button{flex:none;width:44px;height:44px;display:grid;place-items:center;font-size:24px;margin-left:-8px}
+.shelf .art{flex:none;width:66px;height:52px;display:grid;place-items:center;border:2.5px solid var(--ink);border-radius:8px}
+.btns.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 
 /* song list: every row sits on a wire */
 .group{margin-top:22px}.group:first-child{margin-top:0}
@@ -137,6 +154,7 @@ details{border-top:2px solid var(--wire);padding:8px 0}summary{font-weight:800;m
 #mic.hear{color:var(--leaf)}
 #piano{width:100%;max-width:620px}#piano svg{display:block;width:100%;height:auto;max-height:92px}
 #skip{font-size:15px;min-height:40px;padding:4px 12px}
+#acts{display:flex;gap:16px;align-items:center;justify-content:center}
 .moving #skip{visibility:hidden;height:0;min-height:0;padding:0}
 @media(orientation:landscape) and (max-height:900px){
   #play{flex-direction:column}
@@ -158,6 +176,7 @@ details{border-top:2px solid var(--wire);padding:8px 0}summary{font-weight:800;m
 #sheet>*+*{margin-top:14px}
 #sheet .big{font-size:27px;line-height:1.15}
 #sheet .mid{text-align:center}
+#sheet .btns+label{display:block;margin-top:22px}
 #sheet .stars{display:flex;justify-content:center;gap:10px;font-size:62px;color:#d8e1ee;line-height:1}
 #sheet .stars .on{color:var(--mango)}
 #sheet .stars .on svg{animation:pop .45s cubic-bezier(.3,1.7,.5,1) backwards}
@@ -166,7 +185,8 @@ details{border-top:2px solid var(--wire);padding:8px 0}summary{font-weight:800;m
 #sheet .pics{display:flex;justify-content:center;align-items:end;gap:6px;height:120px}#sheet .pics svg{height:100%}
 #sheet .gain{display:inline-flex;gap:6px;align-items:center;font-weight:800;font-size:20px}
 #sheet .btns{display:grid;gap:14px;padding-top:4px}
-#sheet .btns.two{grid-template-columns:1fr 1fr}
+#sheet .btns.two{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));padding-top:0}
+#sheet .btns.two .key{padding-left:8px;padding-right:8px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .tips{margin:0;padding-left:1.2em;display:grid;gap:6px}
