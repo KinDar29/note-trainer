@@ -27,6 +27,8 @@ function upgrade(p){
   return q;
 }
 const keep=()=>save('nt_prog',prog);
+// "New" marks are for players who knew the game before these songs came
+let marks=load('nt_marks',null);if(marks===null){marks=prog.notes>0;save('nt_marks',marks)}
 const starSum=()=>Object.values(prog.stars).reduce((a,b)=>a+b,0);
 const player=()=>load('nt_player','')||'Player';
 
@@ -426,13 +428,13 @@ function drawSongs(){
   if(!shelf){
     const tile=(g,nm,n,isNew)=>`<button class="tile" data-g="${g}"><span class="art" style="background:${A.TINT[g]}">${A.tool(g)}${isNew?'<em>New</em>':''}</span><b>${nm}</b><small>${n}</small></button>`;
     const count=n=>n+(n===1?' song':' songs');
-    t.innerHTML=`<h2>${S.list.length+own.length} songs to play</h2><div class="tiles">${tile('me','My songs',own.length?count(own.length):'Add your own',!own.length)}${SHELVES.map(g=>{const l=inShelf(g);return tile(g,STYLES[g][0],count(l.length),l.some(s=>s.nw&&!prog.songs[s.id]))}).join('')}</div>`;
+    t.innerHTML=`<h2>${S.list.length+own.length} songs to play</h2><div class="tiles">${tile('me','My songs',own.length?count(own.length):'Add your own',marks&&!own.length)}${SHELVES.map(g=>{const l=inShelf(g);return tile(g,STYLES[g][0],count(l.length),marks&&l.some(s=>s.nw&&!prog.songs[s.id]))}).join('')}</div>`;
     t.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{shelf=b.dataset.g;draw();document.querySelector('main').scrollTop=0});return;
   }
   const me=shelf==='me',l=inShelf(shelf);if(!me)l.sort((a,b)=>a.lv-b.lv);
   t.innerHTML=`<div class="shelf"><button id="sb" aria-label="Back to all styles">${ic('back')}</button><span class="art" style="background:${A.TINT[shelf]}">${A.tool(shelf)}</span><h2>${me?'My songs':STYLES[shelf][0]}</h2></div><p class="note">${me?'Put any song you can play here. It stays on this device.':STYLES[shelf][2]}</p>
   ${me?`<div class="btns two" style="margin-top:16px"><button class="key go" id="m1">Play a song in</button><button class="key" id="m2">Type the notes</button></div>`:''}
-  <div class="group">${l.map(s=>`<button class="song" data-id="${s.id}"><span class="bd">${A.bird(A.BIRDS[(s.lv*2+s.id.length)%A.BIRDS.length].id)}</span><span><b>${esc(s.t)}${s.nw&&!prog.songs[s.id]?' <em>New</em>':''}</b><small>${me?s.count+' notes':`${esc(s.by)}, ${HARD[s.lv]}`}</small></span><span class="st">${smallStars(prog.songs[s.id]||0)}</span></button>`).join('')||'<p class="note" style="margin-top:22px">Nothing here yet. Tap Play a song in, then play it on your piano, one key at a time.</p>'}</div>`;
+  <div class="group">${l.map(s=>`<button class="song" data-id="${s.id}"><span class="bd">${A.bird(A.BIRDS[(s.lv*2+s.id.length)%A.BIRDS.length].id)}</span><span><b>${esc(s.t)}${marks&&s.nw&&!prog.songs[s.id]?' <em>New</em>':''}</b><small>${me?s.count+' notes':`${esc(s.by)}, ${HARD[s.lv]}`}</small></span><span class="st">${smallStars(prog.songs[s.id]||0)}</span></button>`).join('')||'<p class="note" style="margin-top:22px">Nothing here yet. Tap Play a song in, then play it on your piano, one key at a time.</p>'}</div>`;
   $('sb').onclick=()=>{shelf='';draw()};
   if(me){$('m1').onclick=()=>begin(writeSong);$('m2').onclick=()=>typeSheet()}
   t.querySelectorAll('.song').forEach(b=>b.onclick=()=>songSheet(b.dataset.id));

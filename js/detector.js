@@ -5,6 +5,7 @@
 //     removes it. What is left is the newly pressed key.
 //  3. The same subtraction leaves a short burst at every key press. That separates a key
 //     pressed again from one that is only ringing on.
+//  4. For two hands: take one or both wanted keys out of the sound and compare what is left.
 (function(root,make){const m=make();if(typeof module==='object'&&module.exports)module.exports=m;else root.NoteEar=m})
 (typeof self!=='undefined'?self:this,function(){
 'use strict';
@@ -31,10 +32,10 @@ function yin(x,from,to,sr,fmin,fmax,thr){
 }
 
 class NoteEar{
-  constructor(sr){this.sr=sr;this.hop=0.02;this.offset=()=>0;this.setRange(36,96);this.y=new Float32Array(4096);this.z=new Float32Array(4096);this.w=new Float32Array(4096);this.reset()}
+  constructor(sr){this.sr=sr;this.hop=0.02;this.offset=()=>0;this.setRange(36,96);this.tune={};this.y=new Float32Array(4096);this.z=new Float32Array(4096);this.w=new Float32Array(4096);this.reset()}
   // lowest and highest key the current game can ask for
   setRange(lo,hi){this.lo=lo;this.hi=hi;this.fmin=hz(Math.max(33,lo-5));this.fmax=hz(Math.min(99,hi+8))}
-  reset(){this.ring=[];this.past={};this.oct=null;this.cand=null;this.t=null;this.quiet=0;this.burst=this.soft=this.rise=this.loud=this.jump=-9;this.base=.04;this.lv=[];this.level=0;this.heard=null}
+  reset(){this.newStep();this.calm=this.tb=undefined;this.ring=[];this.past={};this.oct=null;this.cand=null;this.t=null;this.quiet=0;this.burst=this.soft=this.rise=this.loud=this.jump=-9;this.base=.04;this.lv=[];this.level=0;this.heard=null}
   note(f){const x=midi(f),n=Math.round(x);return Math.round(x-this.offset(n)/100)}
 
   // out = x with the listed ringing notes removed, valid for samples [from..N)
@@ -153,7 +154,93 @@ class NoteEar{
     }
     return null;
   }
+
+  // ---------------------------------------------------------------- two hands
+  // With two hands several keys sound together. The game knows which keys it waits for and which ones
+  // were pressed before, so the question is only: did a wanted key join in?
+  // newStep() starts a new moment. What sounds from then on is compared with how it was at the start.
+  newStep(){this.t0=null;this.up=[];this.hit={t:-9,peak:0,rise:1,base:0};this.leap={};this.seen={};this.low={};this.past2={};this.odd=null;this.since=undefined;this.min=undefined}
+  freq(m){return hz(m)*Math.pow(2,(this.offset(m)+(this.tune[m]||0))/1200)}
+  // Taking a key out over several of its periods at once tells it apart from its neighbours much better.
+  many(f){return f/Math.max(1,Math.min(4,Math.floor(f*.0205)))}
+  // the part of the sound that stays when these frequencies and all their overtones are taken out
+  rest(x,list){
+    const N=x.length,W=1536;if(!list.length)return 1;
+    const y=this.cancel(x,N-W,list.map(f=>({f})),this.w);let e=0,q=1e-12;for(let i=N-W;i<N;i++){e+=y[i]*y[i];q+=x[i]*x[i]}
+    return e/q/(1<<list.length);
+  }
+  // A key going down breaks the rhythm of the sound for a moment, even when its tone hides inside
+  // another one: what is left after taking the known notes out jumps up for a few milliseconds.
+  // Returns how strong the last such blow was.
+  blow(x,t,list){
+    const N=x.length,fresh=this.tb===undefined?1024:Math.min(1600,Math.max(128,Math.round((t-this.tb)*this.sr))),span=fresh+192;this.tb=t;
+    let k=0;for(let i=N-512;i<N;i++)k+=x[i]*x[i];k=Math.sqrt(k/512);
+    this.up=this.up.filter(v=>t-v[0]<.13);const rise=k/Math.min(1e9,...this.up.filter(v=>t-v[0]>.012).map(v=>v[1]));this.up.push([t,k]);
+    let peak=0;
+    if(list.length){const y=this.cancel(x,N-span,list.map(f=>({f})),this.w),n=1<<list.length;
+      for(let b=N-128;b>=N-span;b-=64){let ey=0,ex=1e-12;for(let i=b;i<b+128;i++){ey+=y[i]*y[i];ex+=x[i]*x[i]}peak=Math.max(peak,ey/ex/n)}}
+    const base=this.calm===undefined?peak:this.calm,h=this.hit;
+    if(rise>1.15||list.length&&peak>Math.max(.05,2.2*base)){
+      if(t-h.t>.05){h.peak=peak;h.rise=rise;h.base=base}else{h.peak=Math.max(h.peak,peak);h.rise=Math.max(h.rise,rise)}
+      h.t=t;
+    }else this.calm=base+(Math.min(peak,.5)-base)*.12;
+    const log=(v,a,b)=>Math.log(Math.max(a,Math.min(b,v)));
+    return t-h.t<.35?.4*log(h.peak/Math.max(h.base,.004),1,300)+2.6*log(h.rise,1,8):-1;
+  }
+  // wants: keys of this moment that were not heard yet, got: the ones already heard, prev: keys pressed
+  // just before that may still ring. Returns a list of {note,f,t}; a wrong key comes with wrong:true.
+  hands(x,t,wants,got,prev,gate=.006){
+    const N=x.length;let e=1e-12;for(let i=N-1536;i<N;i++)e+=x[i]*x[i];const lvl=this.level=Math.sqrt(e/1536);this.t=t;
+    if(!this.seen||this.t0===undefined)this.newStep();if(this.t0===null)this.t0=t;
+    const force=this.blow(x,t,prev.concat(got).filter((m,i,a)=>a.indexOf(m)===i).slice(-3).map(m=>this.freq(m)));
+    if(lvl<gate){this.seen={};this.odd=null;for(const w of wants){this.low[w]=0;this.past2[w]=[[t,0,0]]}this.min=0;return []}
+    const all=wants.concat(got),F=all.map(m=>this.freq(m)),old=prev.filter((m,i)=>!all.includes(m)&&prev.indexOf(m)===i),Fo=old.map(m=>this.freq(m));
+    // older notes that still ring are taken out too, but only if that explains something
+    let R=[],r0=this.rest(x,F);
+    for(;;){if(r0<.05||R.length===old.length)break;let b=null,br=r0*.6;for(const f of Fo)if(!R.includes(f)){const r=this.rest(x,F.concat(R,f));if(r<br){br=r;b=f}}if(b===null)break;R.push(b);r0=br}
+    // a piano is never exactly in tune: try each wanted key a little lower and higher
+    if(r0>.04&&r0<.5)for(let k=0;k<F.length;k++){const f0=F[k];for(const c of [-12,-8,-4,4,8,12]){const l=F.slice();l[k]=f0*Math.pow(2,c/1200);const r=this.rest(x,l.concat(R));if(r<r0){r0=r;F[k]=l[k]}}}
+    // has anything new begun to sound since this moment was asked for?
+    const u=this.rest(x,Fo)*e;if(this.min===undefined||u<this.min)this.min=u;
+    if(u<1.3*this.min)this.since=undefined;else if(this.since===undefined&&u>3*this.min&&u>.1*e)this.since=t;
+    const out=[];
+    wants.forEach((w,i)=>{
+      const g=F.filter((_,k)=>k!==i),gR=g.concat(R),rw=this.rest(x,gR);
+      // 1. Without this key much more of the sound stays, and that part has grown since the moment
+      //    began (otherwise it is only ringing on from before).
+      const g1=g.concat(Fo.filter((_,k)=>!HIDES.includes(w-old[k]))),grown=Math.max(0,this.rest(x,g1)-this.rest(x,g1.concat(F[i])))*e;
+      if(this.low[w]===undefined||grown<this.low[w])this.low[w]=grown;
+      const plain=force>1.2&&rw/Math.max(r0,.002)>2.6&&rw>.05&&r0<.25&&grown>2.2*this.low[w]&&grown>.02*e;
+      // 2. The key hides inside a note that still rings, or it was pressed again. Then the sound at its
+      //    own overtones jumps up, together with a clear blow, while everything else stays as it was.
+      const U=this.rest(x,g.concat(this.many(F[i])))*e,A=Math.max(0,this.rest(x,g)*e-U),h=this.past2[w]=(this.past2[w]||[]).filter(v=>t-v[0]<.12),was=h.filter(v=>t-v[0]>.04&&t-v[0]<.1);
+      if(was.length&&force>=0){const lo=was.reduce((a,v)=>v[1]<a[1]?v:a),d=A-lo[1];if(A>1.9*lo[1]&&d>.1*e&&U-lo[2]<.5*d&&force+4.4*Math.min(1.2,A/e)>4)this.leap[w]=[t,lo[1]]}
+      const q=this.leap[w],jump=!!q&&t-q[0]<.1&&A>1.5*q[1]&&r0<.3;h.push([t,A,U]);
+      // 3. An octave or a twelfth above another key of this moment: it can't be told apart, so believe it.
+      const under=force>=0&&r0<.15&&all.some((m,k)=>k!==i&&HIDES.includes(w-m)&&(got.includes(m)||this.seen[m]>=1));
+      let ok=plain||jump||under,alt=null,sure=false;
+      // If a neighbour of this key explains the sound better, that one was pressed instead.
+      if(ok||r0>=.15&&lvl>gate*1.5){
+        const left=(f,r)=>Math.max(r===undefined?this.rest(x,gR.concat(f)):r,this.rest(x,gR.concat(this.many(f)))),own=left(F[i]);
+        if(own>.03){
+          const near=[];for(let n=w-5;n<=w+5;n++)if(n!==w&&!all.includes(n)){const f=this.freq(n);near.push([this.rest(x,gR.concat(f)),n,f])}
+          let br=.35;for(const c of near.sort((a,b)=>a[0]-b[0]).slice(0,3)){const r=left(c[2],c[0]);if(r<br&&r<own*.6){br=r;alt=c[1]}}
+          if(alt!==null){ok=false;sure=br<own*.4&&own>.08}
+        }
+      }
+      if(sure&&!old.includes(alt)&&this.since!==undefined&&t-this.since>.09&&force>=0){
+        const k=this.odd&&this.odd.n===alt?this.odd.k+1:1;this.odd={n:alt,k};if(k===8)out.push({note:alt,f:this.freq(alt),t,wrong:true})}
+      this.seen[w]=ok?(this.seen[w]||0)+1:Math.max(0,(this.seen[w]||0)-1);
+      if(this.seen[w]>=3){
+        out.push({note:w,f:F[i],t});
+        // remember how far this key is from perfect tuning
+        const c=1200*Math.log2(F[i]/hz(w))-this.offset(w);this.tune[w]=Math.max(-20,Math.min(20,.5*(this.tune[w]||0)+.5*c));
+      }
+    });
+    return out;
+  }
 }
+const HIDES=[12,19,24,28,31,34,36];
 NoteEar.yin=yin;
 return NoteEar;
 });

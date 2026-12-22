@@ -9,35 +9,50 @@
 const S=[
 // ---- first songs: five fingers, then up to high C ----
 {id:'hotcross',t:'Hot Cross Buns',by:'English street song',g:'first',lv:1,bar:4,bpm:80,
- n:'E4 D4 C4:2 | E4 D4 C4:2 | C4:.5 C4:.5 C4:.5 C4:.5 D4:.5 D4:.5 D4:.5 D4:.5 | E4 D4 C4:2'},
+ n:'E4 D4 C4:2 | E4 D4 C4:2 | C4:.5 C4:.5 C4:.5 C4:.5 D4:.5 D4:.5 D4:.5 D4:.5 | E4 D4 C4:2',
+ ch:'C | C | C G@2 | C'},
 {id:'mary',t:'Mary Had a Little Lamb',by:'American nursery rhyme',g:'first',lv:1,bar:4,bpm:90,
- n:'E4 D4 C4 D4 | E4 E4 E4:2 | D4 D4 D4:2 | E4 G4 G4:2 | E4 D4 C4 D4 | E4 E4 E4 E4 | D4 D4 E4 D4 | C4:4'},
+ n:'E4 D4 C4 D4 | E4 E4 E4:2 | D4 D4 D4:2 | E4 G4 G4:2 | E4 D4 C4 D4 | E4 E4 E4 E4 | D4 D4 E4 D4 | C4:4',
+ ch:'C | C | G | C | C | C | G | C'},
 {id:'lightly',t:'Lightly Row',by:'German folk song',g:'first',lv:1,bar:4,bpm:96,
- n:'G4 E4 E4:2 | F4 D4 D4:2 | C4 D4 E4 F4 | G4 G4 G4:2 | G4 E4 E4:2 | F4 D4 D4:2 | C4 E4 G4 G4 | E4:4 | D4 D4 D4 D4 | D4 E4 F4:2 | E4 E4 E4 E4 | E4 F4 G4:2 | G4 E4 E4:2 | F4 D4 D4:2 | C4 E4 G4 G4 | C4:4'},
+ n:'G4 E4 E4:2 | F4 D4 D4:2 | C4 D4 E4 F4 | G4 G4 G4:2 | G4 E4 E4:2 | F4 D4 D4:2 | C4 E4 G4 G4 | E4:4 | D4 D4 D4 D4 | D4 E4 F4:2 | E4 E4 E4 E4 | E4 F4 G4:2 | G4 E4 E4:2 | F4 D4 D4:2 | C4 E4 G4 G4 | C4:4',
+ ch:'C | G7 | C | C | C | G7 | C | C | G7 | G7 | C | C | C | G7 | C | C'},
 {id:'rain',t:'Rain, Rain, Go Away',by:'Nursery rhyme',g:'first',lv:1,bar:4,bpm:84,
- n:'G4 E4 G4:.5 G4:.5 E4 | G4:.5 G4:.5 E4:.5 A4:.5 G4:.5 G4:.5 E4 | G4 E4 G4:.5 G4:.5 E4 | G4:.5 G4:.5 E4:.5 A4:.5 G4:.5 G4:.5 E4'},
+ n:'G4 E4 G4:.5 G4:.5 E4 | G4:.5 G4:.5 E4:.5 A4:.5 G4:.5 G4:.5 E4 | G4 E4 G4:.5 G4:.5 E4 | G4:.5 G4:.5 E4:.5 A4:.5 G4:.5 G4:.5 E4',
+ ch:'C | . | . | .'},
 {id:'ducklings',t:'All My Little Ducklings',by:'German folk song',g:'first',lv:1,bar:4,bpm:100,
- n:'C4 D4 E4 F4 | G4:2 G4:2 | A4 A4 A4 A4 | G4:4 | A4 A4 A4 A4 | G4:4 | F4 F4 F4 F4 | E4:2 E4:2 | D4 D4 D4 D4 | C4:4'},
+ n:'C4 D4 E4 F4 | G4:2 G4:2 | A4 A4 A4 A4 | G4:4 | A4 A4 A4 A4 | G4:4 | F4 F4 F4 F4 | E4:2 E4:2 | D4 D4 D4 D4 | C4:4',
+ ch:'C | C | F | C | F | C | G7 | C | G7 | C'},
 {id:'twinkle',t:'Twinkle, Twinkle, Little Star',by:'French folk tune',g:'first',lv:1,bar:4,bpm:90,
- n:'C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2 | G4 G4 F4 F4 | E4 E4 D4:2 | G4 G4 F4 F4 | E4 E4 D4:2 | C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2'},
+ n:'C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2 | G4 G4 F4 F4 | E4 E4 D4:2 | G4 G4 F4 F4 | E4 E4 D4:2 | C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2',
+ ch:'C | F C@2 | F C@2 | G C@2 | C F@2 | C G@2 | C F@2 | C G@2 | C | F C@2 | F C@2 | G C@2'},
 {id:'baabaa',t:'Baa, Baa, Black Sheep',by:'English nursery rhyme',g:'first',lv:2,bar:4,bpm:90,
- n:'C4 C4 G4 G4 | A4:.5 B4:.5 C5:.5 A4:.5 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2 | G4 G4:.5 G4:.5 F4 F4 | E4 E4:.5 E4:.5 D4:2 | G4 G4:.5 G4:.5 F4:.5 G4:.5 A4:.5 F4:.5 | E4 D4:.5 D4:.5 C4:2'},
-{id:'row',t:'Row, Row, Row Your Boat',by:'American round',g:'first',lv:2,bar:3,bpm:96,
- n:'C4:1.5 C4:1.5 | C4 D4:.5 E4:1.5 | E4 D4:.5 E4 F4:.5 | G4:3 | C5:.5 C5:.5 C5:.5 G4:.5 G4:.5 G4:.5 | E4:.5 E4:.5 E4:.5 C4:.5 C4:.5 C4:.5 | G4 F4:.5 E4 D4:.5 | C4:3'},
+ n:'C4 C4 G4 G4 | A4:.5 B4:.5 C5:.5 A4:.5 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2 | G4 G4:.5 G4:.5 F4 F4 | E4 E4:.5 E4:.5 D4:2 | G4 G4:.5 G4:.5 F4:.5 G4:.5 A4:.5 F4:.5 | E4 D4:.5 D4:.5 C4:2',
+ ch:'C | F C@2 | F C@2 | G C@2 | C F@2 | C G@2 | C F@2 | C G@1 C@2'},
+{id:'row',t:'Row, Row, Row Your Boat',by:'American round',g:'first',lv:2,bar:3,bpm:96,gr:'jig',
+ n:'C4:1.5 C4:1.5 | C4 D4:.5 E4:1.5 | E4 D4:.5 E4 F4:.5 | G4:3 | C5:.5 C5:.5 C5:.5 G4:.5 G4:.5 G4:.5 | E4:.5 E4:.5 E4:.5 C4:.5 C4:.5 C4:.5 | G4 F4:.5 E4 D4:.5 | C4:3',
+ ch:'C | . | . | . | . | . | G7 | C'},
 {id:'london',t:'London Bridge',by:'English nursery rhyme',g:'first',lv:1,bar:4,bpm:100,
- n:'G4:1.5 A4:.5 G4 F4 | E4 F4 G4:2 | D4 E4 F4:2 | E4 F4 G4:2 | G4:1.5 A4:.5 G4 F4 | E4 F4 G4:2 | D4:2 G4:2 | E4 C4:3'},
+ n:'G4:1.5 A4:.5 G4 F4 | E4 F4 G4:2 | D4 E4 F4:2 | E4 F4 G4:2 | G4:1.5 A4:.5 G4 F4 | E4 F4 G4:2 | D4:2 G4:2 | E4 C4:3',
+ ch:'C | C | G7 | C | C | C | G7 | C'},
 {id:'oldman',t:'This Old Man',by:'English nursery rhyme',g:'first',lv:2,bar:4,bpm:100,
- n:'G4 E4 G4:2 | G4 E4 G4:2 | A4 G4 F4 E4 | D4 E4 F4 E4:.5 F4:.5 | G4 C4 C4:.5 C4:.5 C4 | C4:.5 D4:.5 E4:.5 F4:.5 G4:2 | G4 D4 D4 F4 | E4 D4 C4:2'},
+ n:'G4 E4 G4:2 | G4 E4 G4:2 | A4 G4 F4 E4 | D4 E4 F4 E4:.5 F4:.5 | G4 C4 C4:.5 C4:.5 C4 | C4:.5 D4:.5 E4:.5 F4:.5 G4:2 | G4 D4 D4 F4 | E4 D4 C4:2',
+ ch:'C | C | F C@2 | G7 | C | C | G7 | C G7@1 C@2'},
 {id:'macdonald',t:'Old MacDonald',by:'American children\'s song',g:'first',lv:2,bar:4,bpm:108,
- n:'C4 C4 C4 G3 | A3 A3 G3:2 | E4 E4 D4 D4 | C4:3 G3 | C4 C4 C4 G3 | A3 A3 G3:2 | E4 E4 D4 D4 | C4:4'},
+ n:'C4 C4 C4 G3 | A3 A3 G3:2 | E4 E4 D4 D4 | C4:3 G3 | C4 C4 C4 G3 | A3 A3 G3:2 | E4 E4 D4 D4 | C4:4',
+ ch:'C | F C@2 | C G@2 | C | C | F C@2 | C G@2 | C'},
 {id:'frere',t:'Frere Jacques',by:'French round',g:'first',lv:2,bar:4,bpm:100,
- n:'C4 D4 E4 C4 | C4 D4 E4 C4 | E4 F4 G4:2 | E4 F4 G4:2 | G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 | G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 | C4 G3 C4:2 | C4 G3 C4:2'},
+ n:'C4 D4 E4 C4 | C4 D4 E4 C4 | E4 F4 G4:2 | E4 F4 G4:2 | G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 | G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 | C4 G3 C4:2 | C4 G3 C4:2',
+ ch:'C | . | . | . | . | . | C G@1 C@2 | C G@1 C@2'},
 {id:'clair',t:'Au Clair de la Lune',by:'French folk song',g:'first',lv:2,bar:4,bpm:96,
- n:'C4 C4 C4 D4 | E4:2 D4:2 | C4 E4 D4 D4 | C4:4 | D4 D4 D4 D4 | A3:2 A3:2 | D4 C4 B3 A3 | G3:4 | C4 C4 C4 D4 | E4:2 D4:2 | C4 E4 D4 D4 | C4:4'},
-{id:'spider',t:'Itsy Bitsy Spider',by:'Nursery rhyme',g:'first',lv:2,bar:3,bpm:92,
- n:'G3:.5 | C4 C4:.5 C4 D4:.5 | E4:1.5 E4 E4:.5 | D4 C4:.5 D4 E4:.5 | C4:3 | E4:1.5 E4 F4:.5 | G4:1.5 G4:1.5 | F4 E4:.5 F4 G4:.5 | E4:3 | C4:1.5 C4 D4:.5 | E4:1.5 E4:1.5 | D4 C4:.5 D4 E4:.5 | C4:1.5 G3 G3:.5 | C4 C4:.5 C4 D4:.5 | E4:1.5 E4 E4:.5 | D4 C4:.5 D4 E4:.5 | C4:2.5'},
+ n:'C4 C4 C4 D4 | E4:2 D4:2 | C4 E4 D4 D4 | C4:4 | D4 D4 D4 D4 | A3:2 A3:2 | D4 C4 B3 A3 | G3:4 | C4 C4 C4 D4 | E4:2 D4:2 | C4 E4 D4 D4 | C4:4',
+ ch:'C | C G@2 | C G@2 | C | G | D7 | G D7@2 | G | C | C G@2 | C G@2 | C'},
+{id:'spider',t:'Itsy Bitsy Spider',by:'Nursery rhyme',g:'first',lv:2,bar:3,bpm:92,gr:'jig',
+ n:'G3:.5 | C4 C4:.5 C4 D4:.5 | E4:1.5 E4 E4:.5 | D4 C4:.5 D4 E4:.5 | C4:3 | E4:1.5 E4 F4:.5 | G4:1.5 G4:1.5 | F4 E4:.5 F4 G4:.5 | E4:3 | C4:1.5 C4 D4:.5 | E4:1.5 E4:1.5 | D4 C4:.5 D4 E4:.5 | C4:1.5 G3 G3:.5 | C4 C4:.5 C4 D4:.5 | E4:1.5 E4 E4:.5 | D4 C4:.5 D4 E4:.5 | C4:2.5',
+ ch:'. | C | C | G7 | C | C | C | G7 | C | C | C | G7 | C | C | C | G7 | C'},
 {id:'birthday',t:'Happy Birthday',by:'Mildred and Patty Hill',g:'first',lv:2,bar:3,bpm:92,
- n:'G4:.75 G4:.25 | A4 G4 C5 | B4:2 G4:.75 G4:.25 | A4 G4 D5 | C5:2 G4:.75 G4:.25 | G5 E5 C5 | B4 A4 F5:.75 F5:.25 | E5 C5 D5 | C5:2'},
+ n:'G4:.75 G4:.25 | A4 G4 C5 | B4:2 G4:.75 G4:.25 | A4 G4 D5 | C5:2 G4:.75 G4:.25 | G5 E5 C5 | B4 A4 F5:.75 F5:.25 | E5 C5 D5 | C5:2',
+ ch:'. | C | G7 | G7 | C | C | F | C G7@2 | C'},
 {id:'skiplou',t:'Skip to My Lou',by:'American folk song',g:'first',lv:2,bar:4,bpm:120,nw:1,
  n:'E4:.5 E4:.5 E4:.5 E4:.5 C4 C4 | E4 E4 G4:2 | D4:.5 D4:.5 D4:.5 D4:.5 B3 B3 | D4 D4 F4:2 | E4:.5 E4:.5 E4:.5 E4:.5 C4 C4 | E4 E4 G4:2 | D4 F4:.5 F4:.5 D4 G3 | C4:2 C4:2',
  ch:'C | C | G7 | G7 | C | C | G7 | C'},
@@ -153,8 +168,9 @@ const S=[
  n:'D5:.5 C5:.5 A4:.5 C5:.5 D5 A4 | C5:.5 A4:.5 G4:.5 A4:.5 C5 G4 | Bb4:.5 A4:.5 F4:.5 A4:.5 Bb4 F4 | A4:4 | D5:.5 C5:.5 A4:.5 C5:.5 D5 F5 | E5:.5 C5:.5 G4:.5 C5:.5 E5 C5 | D5 C5 Bb4 C5 | A4:4 | F5 F5 E5 D5 | E5 E5 D5 C5 | D5 D5 C5 Bb4 | C5 A4 F4:2 | F5 F5 E5 D5 | E5 E5 D5 C5 | D5:.5 C5:.5 Bb4:.5 C5:.5 A4 E4 | D4:4',
  ch:'Dm | C | Bb | Am | Dm | C | Bb | Dm | Dm | C | Bb | F | Dm | C | Bb A7@2 | Dm'},
 // ---- jazz, blues and ragtime ----
-{id:'saints',t:'When the Saints Go Marching In',by:'American spiritual',g:'jazz',lv:2,bar:4,bpm:116,
- n:'R C4 E4 F4 | G4:4 | R C4 E4 F4 | G4:4 | R C4 E4 F4 | G4:2 E4:2 | C4:2 E4:2 | D4:4 | R E4 E4 D4 | C4:3 C4 | E4:2 G4:2 | G4 F4:3 | R:2 E4 F4 | G4:2 E4:2 | C4:2 D4:2 | C4:4'},
+{id:'saints',t:'When the Saints Go Marching In',by:'American spiritual',g:'jazz',lv:2,bar:4,bpm:116,gr:'swing',
+ n:'R C4 E4 F4 | G4:4 | R C4 E4 F4 | G4:4 | R C4 E4 F4 | G4:2 E4:2 | C4:2 E4:2 | D4:4 | R E4 E4 D4 | C4:3 C4 | E4:2 G4:2 | G4 F4:3 | R:2 E4 F4 | G4:2 E4:2 | C4:2 D4:2 | C4:4',
+ ch:'C | C | C | C | C | C | C | G7 | C | C | C7 | F | F | C | C G7@2 | C'},
 {id:'entertainer',t:'The Entertainer',by:'Scott Joplin',g:'jazz',lv:5,bar:4,bpm:112,free:true,
  n:'D4:.5 D#4:.5 E4:.5 C5 E4:.5 C5 E4:.5 C5:3 C5:.5 D5:.5 D#5:.5 E5:.5 C5:.5 D5:.5 E5 B4:.5 D5 C5:3 D4:.5 D#4:.5 E4:.5 C5 E4:.5 C5 E4:.5 C5:3 R:.5 A4:.5 G4:.5 F#4:.5 A4:.5 C5:.5 E5 D5:.5 C5:.5 A4:.5 D5:3'},
 {id:'muningblues',t:'Muning\'s Blues',by:'Muning and the Strays',g:'jazz',lv:3,bar:4,bpm:92,gr:'blues',own:1,nw:1,
@@ -214,7 +230,8 @@ const S=[
  ch:'. | F | . | . | C7 | . | . | . | F | G7 | C | G7 | C | G7 | C | G7 | C | F | . | . | C7 | . | . | . | F'},
 // ---- country and gospel ----
 {id:'amazing',t:'Amazing Grace',by:'American hymn tune',g:'country',lv:2,bar:3,bpm:84,
- n:'C4 | F4:2 A4:.5 F4:.5 | A4:2 G4 | F4:2 D4 | C4:2 C4 | F4:2 A4:.5 F4:.5 | A4:2 G4 | C5:3 | R:2 A4 | C5:2 A4:.5 F4:.5 | A4:2 G4 | F4:2 D4 | C4:2 C4 | F4:2 A4:.5 F4:.5 | A4:2 G4 | F4:3'},
+ n:'C4 | F4:2 A4:.5 F4:.5 | A4:2 G4 | F4:2 D4 | C4:2 C4 | F4:2 A4:.5 F4:.5 | A4:2 G4 | C5:3 | R:2 A4 | C5:2 A4:.5 F4:.5 | A4:2 G4 | F4:2 D4 | C4:2 C4 | F4:2 A4:.5 F4:.5 | A4:2 G4 | F4:3',
+ ch:'. | F | F | Bb | F | F | F | C7 | C7 | F | F | Bb | F | F | C7 | F'},
 {id:'gifts',t:'Simple Gifts',by:'Joseph Brackett',g:'country',lv:3,bar:4,bpm:88,
  n:'C4 C4:.5 D4:.5 E4:.5 C4:.5 E4:.5 F4:.5 | G4 G4:.5 G4:.5 E4 D4:.5 C4:.5 | D4 D4 D4 D4 | D4:.5 E4:.5 D4:.5 B3:.5 G3 G3 | C4:.5 B3:.5 C4:.5 D4:.5 E4 D4:.5 D4:.5 | E4 F4 G4:1.5 G4:.5 | D4 D4:.5 E4:.5 D4 C4:.5 C4:.5 | D4 C4:.5 B3:.5 C4:2'},
 {id:'carabao',t:'Carabao Country',by:'The Carabao Riders',g:'country',lv:2,bar:4,bpm:112,gr:'country',own:1,nw:1,
@@ -246,7 +263,8 @@ const S=[
  ch:'. | C | . | . | G7 | C | . | C G7@2 | C | C | G7 | C | G7 | C | G7 | C G7@2 | C'},
 // ---- the sea, Scotland and Ireland ----
 {id:'auld',t:'Auld Lang Syne',by:'Scottish folk song',g:'sea',lv:2,bar:4,bpm:92,
- n:'C4 | F4:1.5 F4:.5 F4 A4 | G4:1.5 F4:.5 G4 A4 | F4:1.5 F4:.5 A4 C5 | D5:3 D5 | C5:1.5 A4:.5 A4 F4 | G4:1.5 F4:.5 G4 A4 | F4:1.5 D4:.5 D4 C4 | F4:3 D5 | C5:1.5 A4:.5 A4 F4 | G4:1.5 F4:.5 G4 D5 | C5:1.5 A4:.5 A4 C5 | D5:3 D5 | C5:1.5 A4:.5 A4 F4 | G4:1.5 F4:.5 G4 A4 | F4:1.5 D4:.5 D4 C4 | F4:3'},
+ n:'C4 | F4:1.5 F4:.5 F4 A4 | G4:1.5 F4:.5 G4 A4 | F4:1.5 F4:.5 A4 C5 | D5:3 D5 | C5:1.5 A4:.5 A4 F4 | G4:1.5 F4:.5 G4 A4 | F4:1.5 D4:.5 D4 C4 | F4:3 D5 | C5:1.5 A4:.5 A4 F4 | G4:1.5 F4:.5 G4 D5 | C5:1.5 A4:.5 A4 C5 | D5:3 D5 | C5:1.5 A4:.5 A4 F4 | G4:1.5 F4:.5 G4 A4 | F4:1.5 D4:.5 D4 C4 | F4:3',
+ ch:'. | F | C7 | F | Bb | F | C7 | Bb C7@2 | F | F | C7 | F | Bb | F | C7 | Bb C7@2 | F'},
 {id:'michael',t:'Michael, Row the Boat Ashore',by:'American spiritual',g:'sea',lv:1,bar:4,bpm:104,nw:1,
  n:'C4 E4 | G4:1.5 E4:.5 G4:.5 A4:1.5 | G4:2 E4 G4 | A4:4 | G4:2 E4 G4 | G4:1.5 E4:.5 F4:.5 E4:1.5 | D4:2 C4 D4 | E4:2 D4:2 | C4:2',
  ch:'C | C | C | F | C | C | Dm | C G7@2 | C'},
@@ -284,24 +302,29 @@ const S=[
  n:'E4:.5 C4:.5 C4:.5 G3:.5 C4:.5 C4:.5 | E4:.5 C4:.5 E4:.5 G4:.5 F4:.5 E4:.5 | F4:.5 D4:.5 D4:.5 A3:.5 D4:.5 D4:.5 | F4:.5 D4:.5 F4:.5 A4:.5 G4:.5 F4:.5 | E4:.5 C4:.5 C4:.5 G3:.5 C4:.5 C4:.5 | E4:.5 C4:.5 E4:.5 G4:.5 F4:.5 E4:.5 | F4:.5 E4:.5 F4:.5 D4:.5 G4:.5 F4:.5 | E4:.5 C4:.5 C4:.5 C4:1.5 | C5:.5 G4:.5 G4:.5 E4:.5 G4:.5 G4:.5 | C5:.5 G4:.5 C5:.5 E5:.5 D5:.5 C5:.5 | B4:.5 G4:.5 G4:.5 D4:.5 G4:.5 G4:.5 | B4:.5 G4:.5 B4:.5 D5:.5 C5:.5 B4:.5 | A4:.5 C5:.5 C5:.5 G4:.5 C5:.5 C5:.5 | F4:.5 C5:.5 C5:.5 E4:.5 C5:.5 E4:.5 | F4:.5 E4:.5 F4:.5 D4:.5 G4:.5 F4:.5 | E4:.5 C4:.5 C4:.5 C4:1.5',
  ch:'C | C | Dm | Dm | C | C | F | C | C | C | G | G | C | C | F | C'},
 // ---- Filipino songs ----
-{id:'leron',t:'Leron Leron Sinta',by:'Filipino folk song',g:'pinoy',lv:2,bar:2,bpm:84,
- n:'G4:.5 G4:.5 F4:.5 E4:.5 | F4 G4 | G4:.5 A4:.5 G4:.5 E4:.5 | G4 F4 | F4:.5 F4:.5 E4:.5 D4:.5 | E4 F4 | G4:.5 G4:.5 A4:.5 G4:.5 | F4 E4 | G4:.5 G4:.5 F4:.5 E4:.5 | F4 G4 | E4:.5 E4:.5 E4:.5 F4:.5 | G4 A4 | A4:.5 A4:.5 C5:.5 B4:.5 | A4 G4 | G4:.5 F4:.5 A4:.5 G4:.5 | F4 E4'},
+{id:'leron',t:'Leron Leron Sinta',by:'Filipino folk song',g:'pinoy',lv:2,bar:2,bpm:84,gr:'country',
+ n:'G4:.5 G4:.5 F4:.5 E4:.5 | F4 G4 | G4:.5 A4:.5 G4:.5 E4:.5 | G4 F4 | F4:.5 F4:.5 E4:.5 D4:.5 | E4 F4 | G4:.5 G4:.5 A4:.5 G4:.5 | F4 E4 | G4:.5 G4:.5 F4:.5 E4:.5 | F4 G4 | E4:.5 E4:.5 E4:.5 F4:.5 | G4 A4 | A4:.5 A4:.5 C5:.5 B4:.5 | A4 G4 | G4:.5 F4:.5 A4:.5 G4:.5 | F4 E4',
+ ch:'C | G7 | C | G7 | G7 | G7 | G7 | C | C | G7 | C | C | F | C | G7 | C'},
 {id:'bahaykubo',t:'Bahay Kubo',by:'Filipino folk song',g:'pinoy',lv:2,bar:3,bpm:116,
- n:'G4 | C5:2 D5 | B4:2 G4 | A4:2 B4 | G4:2 E4:.5 F4:.5 | G4 A4 G4 | F4:2 D5 | D5 E5 D5 | C5:2 G4:.5 G4:.5 | C5 D5 C5 | B4:2 G4:.5 G4:.5 | A4 A4:.5 B4:.5 A4 | G4:2 G4 | A4:2 A4 | B4 A4 B4 | C5:3'},
+ n:'G4 | C5:2 D5 | B4:2 G4 | A4:2 B4 | G4:2 E4:.5 F4:.5 | G4 A4 G4 | F4:2 D5 | D5 E5 D5 | C5:2 G4:.5 G4:.5 | C5 D5 C5 | B4:2 G4:.5 G4:.5 | A4 A4:.5 B4:.5 A4 | G4:2 G4 | A4:2 A4 | B4 A4 B4 | C5:3',
+ ch:'. | C | G7 | G7 | C | C | G7 | G7 | C | C | G7 | F | C | F | G7 | C'},
 {id:'harana',t:'Harana sa Buwan',by:'Kalapati',g:'pinoy',lv:3,bar:3,bpm:88,gr:'harana',own:1,nw:1,
  n:'E4 A4 B4 | C5:2 A4 | D5 C5 A4 | B4:3 | E4 G#4 B4 | D5:2 B4 | C5 B4 G#4 | A4:3 | G4 C5 D5 | E5:2 C5 | D5 E5 F5 | E5:3 | F5 E5 D5 | C5:2 A4 | B4 C5 G#4 | A4:3',
  ch:'Am | Am | Dm | E7 | E7 | E7 | Am E7@1 | Am | C | C | G7 | C | Dm | Am | E7 | Am'},
 // ---- around the world ----
 {id:'auralee',t:'Aura Lee',by:'George R. Poulton',g:'folk',lv:1,bar:4,bpm:84,
- n:'C4 F4 E4 F4 | G4 D4 G4:2 | F4 E4 D4 E4 | F4:4 | C4 F4 E4 F4 | G4 D4 G4:2 | F4 E4 D4 E4 | F4:4'},
+ n:'C4 F4 E4 F4 | G4 D4 G4:2 | F4 E4 D4 E4 | F4:4 | C4 F4 E4 F4 | G4 D4 G4:2 | F4 E4 D4 E4 | F4:4',
+ ch:'F | G7 | C7 | F | F | G7 | C7 | F'},
 {id:'yankee',t:'Yankee Doodle',by:'American folk song',g:'folk',lv:2,bar:4,bpm:112,
- n:'C4 C4 D4 E4 | C4 E4 D4 G3 | C4 C4 D4 E4 | C4:2 B3:2 | C4 C4 D4 E4 | F4 E4 D4 C4 | B3 G3 A3 B3 | C4:2 C4:2'},
+ n:'C4 C4 D4 E4 | C4 E4 D4 G3 | C4 C4 D4 E4 | C4:2 B3:2 | C4 C4 D4 E4 | F4 E4 D4 C4 | B3 G3 A3 B3 | C4:2 C4:2',
+ ch:'C | C G7@2 | C | C G7@2 | C | F | G7 | C'},
 {id:'sakura',t:'Sakura',by:'Japanese folk song',g:'folk',lv:3,bar:4,bpm:80,
  n:'A4 A4 B4:2 | A4 A4 B4:2 | A4 B4 C5 B4 | A4 B4:.5 A4:.5 F4:2 | E4 C4 E4 F4 | E4 E4:.5 C4:.5 B3:2 | A4 B4 C5 B4 | A4 B4:.5 A4:.5 F4:2 | E4 C4 E4 F4 | E4 E4:.5 C4:.5 B3:2 | A4 A4 B4:2 | A4 A4 B4:2 | R E4 F4:2 | B4:.5 A4:.5 F4 E4:2'},
 {id:'scarborough',t:'Scarborough Fair',by:'English folk song',g:'folk',lv:3,bar:3,bpm:112,
  n:'D4:2 D4 | A4:2 A4 | E4:1.5 F4:.5 E4 | D4:3 | R A4 C5 | D5:2 C5 | A4 B4 G4 | A4:3 | R:2 D5 | D5:2 D5 | C5:2 A4 | A4 G4 F4 | E4 C4:2 | D4:2 A4 | G4:2 F4 | E4 D4 C4 | D4:3'},
-{id:'greensleeves',t:'Greensleeves',by:'English folk song',g:'folk',lv:4,bar:3,bpm:76,
- n:'A4:.5 | C5 D5:.5 E5:.75 F5:.25 E5:.5 | D5 B4:.5 G4:.75 A4:.25 B4:.5 | C5 A4:.5 A4:.75 G#4:.25 A4:.5 | B4 G#4:.5 E4 A4:.5 | C5 D5:.5 E5:.75 F5:.25 E5:.5 | D5 B4:.5 G4:.75 A4:.25 B4:.5 | C5:.75 B4:.25 A4:.5 G#4:.75 F#4:.25 G#4:.5 | A4:3 | G5:1.5 G5:.75 F#5:.25 E5:.5 | D5 B4:.5 G4:.75 A4:.25 B4:.5 | C5 A4:.5 A4:.75 G#4:.25 A4:.5 | B4 G#4:.5 E4:1.5 | G5:1.5 G5:.75 F#5:.25 E5:.5 | D5 B4:.5 G4:.75 A4:.25 B4:.5 | C5:.75 B4:.25 A4:.5 G#4:.75 F#4:.25 G#4:.5 | A4:2.5'},
+{id:'greensleeves',t:'Greensleeves',by:'English folk song',g:'folk',lv:4,bar:3,bpm:76,gr:'jig',
+ n:'A4:.5 | C5 D5:.5 E5:.75 F5:.25 E5:.5 | D5 B4:.5 G4:.75 A4:.25 B4:.5 | C5 A4:.5 A4:.75 G#4:.25 A4:.5 | B4 G#4:.5 E4 A4:.5 | C5 D5:.5 E5:.75 F5:.25 E5:.5 | D5 B4:.5 G4:.75 A4:.25 B4:.5 | C5:.75 B4:.25 A4:.5 G#4:.75 F#4:.25 G#4:.5 | A4:3 | G5:1.5 G5:.75 F#5:.25 E5:.5 | D5 B4:.5 G4:.75 A4:.25 B4:.5 | C5 A4:.5 A4:.75 G#4:.25 A4:.5 | B4 G#4:.5 E4:1.5 | G5:1.5 G5:.75 F#5:.25 E5:.5 | D5 B4:.5 G4:.75 A4:.25 B4:.5 | C5:.75 B4:.25 A4:.5 G#4:.75 F#4:.25 G#4:.5 | A4:2.5',
+ ch:'. | Am | G | F | E7 | Am | G | Am E7@1.5 | Am | C | G | F | E7 | C | G | Am E7@1.5 | Am'},
 {id:'alouette',t:'Alouette',by:'French-Canadian song',g:'folk',lv:2,bar:4,bpm:120,nw:1,
  n:'G4:1.5 A4:.5 B4 B4 | A4:.5 G4:.5 A4:.5 B4:.5 G4 D4 | G4:1.5 A4:.5 B4 B4 | A4:.5 G4:.5 A4:.5 B4:.5 G4:2 | G4:.5 A4:.5 B4:.5 C5:.5 D5:.5 D5:.5 D5 | D5:.5 E5:.5 D5:.5 C5:.5 B4:.5 A4:.5 G4:.5 R:.5 | D5:.5 D5:.5 D5 D4:.5 D4:.5 D4 | D5:.5 D5:.5 D5 D4:.5 D4:.5 D4 | D5:4 | G4:1.5 A4:.5 B4 B4 | A4:.5 G4:.5 A4:.5 B4:.5 G4 D4 | G4:1.5 A4:.5 B4 B4 | A4:.5 G4:.5 A4:.5 B4:.5 G4:2',
  ch:'G | D7 G@2 | . | Am7 G@2 | . | D7 G@2 | D7 | . | . | G | D7 G@2 | . | D7 G@2'},
@@ -334,25 +357,32 @@ const S=[
  ch:'G | . | . | D | G | Em | C | G | G | D | G | D | G | Em | C | G'},
 // ---- great composers ----
 {id:'ode',t:'Ode to Joy',by:'Beethoven',g:'classic',lv:1,bar:4,bpm:96,
- n:'E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4:1.5 D4:.5 D4:2 | E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4:1.5 C4:.5 C4:2'},
-{id:'largo',t:'New World Largo',by:'Dvorak',g:'classic',lv:1,bar:4,bpm:60,
- n:'E4:1.5 G4:.5 G4:2 | E4:1.5 D4:.5 C4:2 | D4 E4 G4:1.5 E4:.5 | D4:4 | E4:1.5 G4:.5 G4:2 | E4:1.5 D4:.5 C4:2 | D4 E4 D4:1.5 C4:.5 | C4:4'},
+ n:'E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4:1.5 D4:.5 D4:2 | E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4:1.5 C4:.5 C4:2',
+ ch:'C | C G@2 | C | C G@2 | C | C G@2 | C | G C@2'},
+{id:'largo',t:'New World Largo',by:'Dvorak',g:'classic',lv:1,bar:4,bpm:60,gr:'ballad',
+ n:'E4:1.5 G4:.5 G4:2 | E4:1.5 D4:.5 C4:2 | D4 E4 G4:1.5 E4:.5 | D4:4 | E4:1.5 G4:.5 G4:2 | E4:1.5 D4:.5 C4:2 | D4 E4 D4:1.5 C4:.5 | C4:4',
+ ch:'C | C | G | G | C | C | G | C'},
 {id:'morning',t:'Morning Mood',by:'Grieg',g:'classic',lv:1,bar:6,bpm:120,
  n:'G4 E4 D4 C4 D4 E4 | G4 E4 D4 C4 D4:.5 E4:.5 D4:.5 E4:.5 | G4 E4 G4 A4 E4 A4 | G4 E4 D4 C4:3'},
 {id:'brahms',t:'Lullaby',by:'Brahms',g:'classic',lv:3,bar:3,bpm:76,
- n:'E4:.5 E4:.5 | G4:1.5 E4:.5 E4 | G4:2 E4:.5 G4:.5 | C5 B4:1.5 A4:.5 | A4 G4 D4:.5 E4:.5 | F4 D4 D4:.5 E4:.5 | F4:2 D4:.5 F4:.5 | B4:.5 A4:.5 G4 B4 | C5:2 C4:.5 C4:.5 | C5:2 A4:.5 F4:.5 | G4:2 E4:.5 C4:.5 | F4 G4 A4 | G4:2 C4:.5 C4:.5 | C5:2 A4:.5 F4:.5 | G4:2 E4:.5 C4:.5 | F4 E4 D4 | C4:2'},
-{id:'canon',t:'Canon in D',by:'Pachelbel',g:'classic',lv:2,bar:4,bpm:100,note:'played here in C',
- n:'E5:2 D5:2 | C5:2 B4:2 | A4:2 G4:2 | A4:2 B4:2 | C5:2 B4:2 | A4:2 G4:2 | F4:2 E4:2 | F4:2 G4:2 | C5:4'},
+ n:'E4:.5 E4:.5 | G4:1.5 E4:.5 E4 | G4:2 E4:.5 G4:.5 | C5 B4:1.5 A4:.5 | A4 G4 D4:.5 E4:.5 | F4 D4 D4:.5 E4:.5 | F4:2 D4:.5 F4:.5 | B4:.5 A4:.5 G4 B4 | C5:2 C4:.5 C4:.5 | C5:2 A4:.5 F4:.5 | G4:2 E4:.5 C4:.5 | F4 G4 A4 | G4:2 C4:.5 C4:.5 | C5:2 A4:.5 F4:.5 | G4:2 E4:.5 C4:.5 | F4 E4 D4 | C4:2',
+ ch:'. | C | C | C | G7 | G7 | G7 | G7 | C | F | C | G7 | C | F | C | G7 | C'},
+{id:'canon',t:'Canon in D',by:'Pachelbel',g:'classic',lv:2,bar:4,bpm:100,note:'played here in C',gr:'ballad',
+ n:'E5:2 D5:2 | C5:2 B4:2 | A4:2 G4:2 | A4:2 B4:2 | C5:2 B4:2 | A4:2 G4:2 | F4:2 E4:2 | F4:2 G4:2 | C5:4',
+ ch:'C G@2 | Am Em@2 | F C@2 | F G@2 | C G@2 | Am Em@2 | F C@2 | F G@2 | C'},
 {id:'donna',t:'La donna e mobile',by:'Verdi',g:'classic',lv:3,bar:3,bpm:120,
- n:'E5 E5 E5 | G5:.75 F5:.25 D5:2 | D5 D5 D5 | F5:.75 E5:.25 C5:2 | E5 D5 C5 | C5:.75 B4:.25 B4:2 | D5 C5 A4 | A4:.75 G4:.25 G4:2 | E5 E5 E5 | G5:.75 F5:.25 D5:2 | D5 D5 D5 | F5:.75 E5:.25 C5:2 | E5 D5 C5 | C5:.75 B4:.25 B4:2 | D5 C5 A4 | A4:.75 G4:.25 G4:2'},
+ n:'E5 E5 E5 | G5:.75 F5:.25 D5:2 | D5 D5 D5 | F5:.75 E5:.25 C5:2 | E5 D5 C5 | C5:.75 B4:.25 B4:2 | D5 C5 A4 | A4:.75 G4:.25 G4:2 | E5 E5 E5 | G5:.75 F5:.25 D5:2 | D5 D5 D5 | F5:.75 E5:.25 C5:2 | E5 D5 C5 | C5:.75 B4:.25 B4:2 | D5 C5 A4 | A4:.75 G4:.25 G4:2',
+ ch:'C | G7 | G7 | C | C | G7 | G7 | C | C | G7 | G7 | C | C | G7 | G7 | C'},
 {id:'spring',t:'Spring',by:'Vivaldi',g:'classic',lv:4,bar:4,bpm:132,
  n:'C5 | E5 E5 E5 D5:.5 C5:.5 | G5:3 G5:.5 F5:.5 | E5 E5 E5 D5:.5 C5:.5 | G5:3 G5:.5 F5:.5 | E5 F5:.5 G5:.5 F5 E5 | D5 B4 G4 C5 | G5 F5:.5 E5:.5 F5 G5 | A5 G5:2 C5 | G5 F5:.5 E5:.5 F5 G5 | A5 G5:2 C5 | A5 G5:2 F5 | E5 D5:.5 C5:.5 D5:2 | C5:3'},
 {id:'surprise',t:'Surprise Symphony',by:'Haydn',g:'classic',lv:2,bar:4,bpm:92,
- n:'C4 C4 E4 E4 | G4 G4 E4:2 | F4 F4 D4 D4 | B3 B3 G3:2 | C4 C4 E4 E4 | G4 G4 E4:2 | C5 C5 F#4 F#4 | G4:4'},
+ n:'C4 C4 E4 E4 | G4 G4 E4:2 | F4 F4 D4 D4 | B3 B3 G3:2 | C4 C4 E4 E4 | G4 G4 E4:2 | C5 C5 F#4 F#4 | G4:4',
+ ch:'C | C | G7 | G7 | C | C | D7 | G'},
 {id:'toreador',t:'Toreador Song',by:'Bizet',g:'classic',lv:3,bar:2,bpm:96,
  n:'C5 D5:.75 C5:.25 | A4 A4 | A4:.75 G4:.25 A4:.75 Bb4:.25 | A4:2 | Bb4 G4:.75 C5:.25 | A4:2 | F4 D4:.75 G4:.25 | C4:2 | G4:2 | G4:.5 D5:.5 C5:.5 Bb4:.5 | A4:.5 G4:.5 A4:.5 Bb4:.5 | A4:2 | E4 A4 | A4 G#4:.75 B4:.25 | E5:2'},
 {id:'minuet',t:'Minuet in G',by:'Christian Petzold',g:'classic',lv:4,bar:3,bpm:112,
- n:'D5 G4:.5 A4:.5 B4:.5 C5:.5 | D5 G4 G4 | E5 C5:.5 D5:.5 E5:.5 F#5:.5 | G5 G4 G4 | C5 D5:.5 C5:.5 B4:.5 A4:.5 | B4 C5:.5 B4:.5 A4:.5 G4:.5 | F#4 G4:.5 A4:.5 B4:.5 G4:.5 | A4:3 | D5 G4:.5 A4:.5 B4:.5 C5:.5 | D5 G4 G4 | E5 C5:.5 D5:.5 E5:.5 F#5:.5 | G5 G4 G4 | C5 D5:.5 C5:.5 B4:.5 A4:.5 | B4 C5:.5 B4:.5 A4:.5 G4:.5 | A4 B4:.5 A4:.5 G4:.5 F#4:.5 | G4:3'},
+ n:'D5 G4:.5 A4:.5 B4:.5 C5:.5 | D5 G4 G4 | E5 C5:.5 D5:.5 E5:.5 F#5:.5 | G5 G4 G4 | C5 D5:.5 C5:.5 B4:.5 A4:.5 | B4 C5:.5 B4:.5 A4:.5 G4:.5 | F#4 G4:.5 A4:.5 B4:.5 G4:.5 | A4:3 | D5 G4:.5 A4:.5 B4:.5 C5:.5 | D5 G4 G4 | E5 C5:.5 D5:.5 E5:.5 F#5:.5 | G5 G4 G4 | C5 D5:.5 C5:.5 B4:.5 A4:.5 | B4 C5:.5 B4:.5 A4:.5 G4:.5 | A4 B4:.5 A4:.5 G4:.5 F#4:.5 | G4:3',
+ ch:'G | G | C | G | Am | G | D7 | D7 | G | G | C | G | Am | G | D7 | G'},
 {id:'elise',t:'Fur Elise',by:'Beethoven',g:'classic',lv:4,bar:3,bpm:126,
  n:'E5:.5 D#5:.5 | E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 | A4:1.5 C4:.5 E4:.5 A4:.5 | B4:1.5 E4:.5 G#4:.5 B4:.5 | C5:1.5 E4:.5 E5:.5 D#5:.5 | E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 | A4:1.5 C4:.5 E4:.5 A4:.5 | B4:1.5 E4:.5 C5:.5 B4:.5 | A4:2'},
 {id:'swan',t:'Swan Lake',by:'Tchaikovsky',g:'classic',lv:3,bar:4,bpm:84,
@@ -405,9 +435,10 @@ function pitch(s){
 }
 const beats=d=>{if(!d)return 1;const [a,b]=d.split('/');return b?a/b:+a};
 // notes with their start beat; shift moves whole octaves (for the bass clef)
-function parse(id,octaves){
-  const s=byId[id],k=octaves||0;let beat=0;const out=[],seen={};
-  for(const w of s.n.split(/\s+/)){
+const parse=(id,octaves)=>read(byId[id].n,octaves||0);
+function read(text,k){
+  let beat=0;const out=[],seen={};
+  for(const w of text.split(/\s+/)){
     if(w==='|')continue;
     const [a,d]=w.split(':'),dur=beats(d);
     if(a!=='R'){
@@ -430,9 +461,48 @@ function chords(id){
 // where each bar starts and how long it is
 function bars(id){let at=0;return byId[id].n.split('|').map(b=>{const len=b.trim().split(/\s+/).reduce((a,w)=>a+beats(w.split(':')[1]),0),r={at,len};at+=len;return r})}
 const byId={};for(const s of S)byId[s.id]=s;
+// ---- hands
+// A left hand made from the chords: the root of each chord, or another note of it where that is easier
+// to play. Easy songs get one long note in each bar and stay on five keys, C to G; the others get two.
+const TONES={'':[0,7,4],m:[0,7,3],5:[0,7],7:[0,7,4],m7:[0,7,3],maj7:[0,7,4],dim:[0,6,3],6:[0,7,4],aug:[0,4],sus4:[0,7]};
+function left(id){
+  const s=byId[id];if(s.l)return read(s.l,0);
+  const cs=chords(id),bs=bars(id),easy=s.lv<=2,out=[];if(!cs.length)return out;
+  const tune=parse(id),end=tune.beats,at=b=>cs.reduce((a,x)=>x.beat<=b+1e-6?x:a,cs[0]);
+  // where the left hand plays: at the start of a bar, and in the middle when the chord changes there or the song is harder
+  const spots=[];
+  for(const b of bs){if(b.len<s.bar-1e-6&&b===bs[0])continue;spots.push(b.at);
+    const mid=cs.find(x=>x.beat>b.at+.9&&x.beat<b.at+b.len-.9);
+    if(s.bar===4&&(mid?!easy||mid.beat===b.at+2:!easy&&b!==bs[bs.length-1]))spots.push(mid?mid.beat:b.at+2)}
+  let last=null;
+  spots.forEach((b,i)=>{
+    const c=at(b),stop=i+1<spots.length?spots[i+1]:end,over=tune.filter(n=>n.beat<stop-1e-6&&n.beat+n.dur>b+1e-6),same=tune.find(n=>Math.abs(n.beat-b)<1e-6);
+    const roof=(over.length?Math.min(...over.map(n=>n.m)):72)-3,final=i===spots.length-1,again=i&&at(spots[i-1]).root===c.root;
+    let best=null;
+    TONES[c.kind].forEach((t,k)=>{for(const o of [36,48]){
+      const m=c.root+t+o;if(m<(easy?48:43)||m>(easy?55:57)||(easy&&[1,3,6,8,10].includes(m%12)))continue;
+      // a key that hides inside the sound of the other hand is hard to hear, and so is the same key twice
+      const hid=same&&[12,19,24,28,31,36].includes(same.m-m);
+      const cost=[0,1,1.6][k]*(final?4:again?.4:1)+(hid&&!final?(easy?1.7:.9):0)+(last===m?1.2:0)+(last===null?0:Math.abs(m-last)*.05)+(m>roof?9:0);
+      if(!best||cost<best.cost)best={m,cost};
+    }});
+    if(!best||best.cost>=9){ // no room under the tune: an octave lower
+      const m=c.root+36+(c.root<5?12:0);best={m:m>roof?m-12:m}}
+    last=best.m;out.push({...pitch(NAME[best.m%12]+(Math.floor(best.m/12)-1)),nat:false,dur:stop-b,beat:b});
+  });
+  out.beats=end;return out;
+}
+const NAME=['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'];
+// both hands in the order they are played; notes of one moment share a step
+function both(id){
+  const all=parse(id).map(n=>({...n,hand:'r',clef:'treble'})).concat(left(id).map(n=>({...n,hand:'l',clef:'bass'}))).sort((a,b)=>a.beat-b.beat||a.m-b.m);
+  let k=-1,b=-1;for(const n of all){if(n.beat>b+.02){k++;b=n.beat}else n.beat=b;n.step2=k}
+  all.forEach((n,i)=>{const nx=all.slice(i+1).find(x=>x.step2!==n.step2);n.gap=i+1<all.length&&all[i+1].step2===n.step2?0:nx?nx.beat-n.beat:n.dur});
+  all.beats=Math.max(parse(id).beats||0,left(id).beats||0);return all;
+}
 // for songs that are not in the list yet: their keys, and how many notes they have
 const keys=n=>n.split(/\s+/).filter(w=>w&&w!=='|'&&w[0]!=='R').map(w=>pitch(w.split(':')[0]).m), count=n=>keys(n).length;
 // songs the player adds: kept on the device, never part of the list above
 function mine(list){for(const k in byId)if(byId[k].me)delete byId[k];for(const s of list)byId[s.id]={...s,g:'me',me:1}}
-return {list:S,byId,parse,pitch,chords,bars,mine,keys,count};
+return {list:S,byId,parse,pitch,chords,bars,mine,keys,count,left,both};
 });
