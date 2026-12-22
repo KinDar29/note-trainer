@@ -125,7 +125,7 @@ details{border-top:2px solid var(--wire);padding:8px 0}summary{font-weight:800;m
 #track{flex:1;height:14px;border-radius:7px;background:#fff;border:2.5px solid var(--ink);overflow:hidden}#track i{display:block;height:100%;width:0;background:var(--mango);transition:width .25s}
 #hearts,#clock,#speed,#count{display:inline-flex;align-items:center;gap:3px;background:#fff;border:2.5px solid var(--ink);border-radius:10px;padding:5px 9px 3px;font-weight:800;font-size:18px;min-height:40px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #hearts{color:#e0343f;font-size:21px}#hearts .gone{color:#d3dbe8}
-#hud>:empty:not(#track):not(#pause){display:none}
+#hud>:empty:not(#track):not(#pause){display:none}#track[hidden]{display:block;visibility:hidden}
 #banner{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;padding:9px 18px 6px;border-radius:8px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #banner.on{opacity:1}
 #foot{flex:none;background:#fff;border-top:2.5px solid var(--ink);padding:8px 12px 6px;display:grid;gap:6px;justify-items:center}

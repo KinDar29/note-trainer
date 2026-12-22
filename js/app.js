@@ -13,7 +13,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 let cal=load('nt_cal',{}),profiles=load('nt_profiles',{}),active=load('nt_active',''),stats=load('nt_stats',{}),scores=load('nt_scores',{});
-let set={sens:70,any:false,unlock:false,solfa:false,lives:1,start:'easy',ok:false,...load('nt_set',{})};
+let set={sens:70,any:false,unlock:false,solfa:false,lives:1,start:'easy',ltr:false,ok:false,...load('nt_set',{})};
 let prog=upgrade(load('nt_prog',{}));
 // the first version kept stars by level number and called gems "points"
 function upgrade(p){
@@ -109,11 +109,13 @@ function loop(ts){
 const say=(t,c)=>{const p=$('say').lastElementChild.previousElementSibling;p.textContent=t;p.className=c||''};
 let bannerT=0;const banner=t=>{const b=$('banner');b.textContent=t;b.classList.add('on');clearTimeout(bannerT);bannerT=setTimeout(()=>b.classList.remove('on'),2200)};
 const CHEER=['Lovely!','Super!','Galing!','Sharp eyes!','Beautiful!','Wow!'];
+// the bar shows birds freed in a song, time left in a sprint, and speed in a nonstop run
+let barAt=-1;const bar=v=>{const p=Math.round(200*Math.min(1,Math.max(0,v)))/2;if(p!==barAt){barAt=p;$('track').firstElementChild.style.width=p+'%'}};
 const ui={
-  progress(i,n){$('track').firstElementChild.style.width=(G&&G.more?0:100*i/n)+'%'},
+  progress(i,n){if(!G||!G.more)bar(i/n)},
   hearts(k,n){$('hearts').innerHTML=n>1?[...Array(n)].map((_,i)=>`<span class="${i<k?'':'gone'}">${ic('heart')}</span>`).join(''):''},
-  clock(s){const t=s+' s';if($('clock').textContent!==t)$('clock').textContent=t},
-  speed(x){if(!G.more)return;const t=x.toFixed(1)+'\u00d7';if($('speed').textContent!==t)$('speed').textContent=t},
+  clock(s){const t=s+' s';if($('clock').textContent!==t){$('clock').textContent=t;bar(s/G.seconds)}},
+  speed(x){if(!G.more)return;const t=x.toFixed(1)+'\u00d7';if($('speed').textContent!==t)$('speed').textContent=t;if(G.most)bar(Math.log(x)/Math.log(G.most))},
   freed(n,good,g){
     prog.gems++;prog.notes++;const s=stats[n.m]||(stats[n.m]={r:0,w:0});if(good)s.r++;
     if(g.type==='chase'||g.type==='nonstop'||g.type==='sprint')$('count').textContent=g.freed;
@@ -156,7 +158,7 @@ async function round(o,list){
   const ms=g.keys;g.span=o.span||[Math.min(...ms),Math.max(...ms)];
   G=g;stage.fly=[];stage.game=g;await stage.setScene(o.scene||'rice');
   if(ear){const wide=g.moving?0:6;ear.setRange(g.span[0]-wide,g.span[1]+(wide?3:0));ear.reset()}
-  ui.progress(0,1);ui.hearts(g.left,g.hearts);if(g.type==='chase'||g.type==='nonstop'||g.type==='sprint')$('count').textContent='0';
+  $('track').hidden=g.type==='practice'||g.type==='check';barAt=-1;bar(g.seconds?1:0);ui.hearts(g.left,g.hearts);if(g.type==='chase'||g.type==='nonstop'||g.type==='sprint')$('count').textContent='0';
   $('skip').textContent=o.type==='check'?'Skip this check':'Skip this bird';$('skip').hidden=o.type==='cal'||!!o.listen;
   piano(g);say(o.hello||'Press the key for the glowing bird.');
   g.cam=-1e9;g.cam=g.notes[0].x-(g.moving?g.lead()+4:g.anchor()+7);g.paused=false;
@@ -258,17 +260,18 @@ function playSong(id,o){
 const sceneOf=s=>({first:'rice',pinoy:'fiesta',folk:'village',xmas:'xmas',classic:'hall'}[s.g]);
 // Songs follow one another. The wire speeds up a little every moment and levels off near the
 // fastest pace at which the microphone still hears every key.
+const runKey=(lv,lives)=>`Nonstop ${lv}${lives>1?', 3 hearts':''}${set.ltr?', letters':''}`;
 const PACE={easy:{v:1.35,up:.0095,top:7.2},medium:{v:2,up:.0085,top:8.2},hard:{v:2.8,up:.0075,top:9.2}};
 function playNonstop(){
   const lv=set.start,p=PACE[lv],lives=set.lives,order=L.NONSTOP[lv].slice();let bag=[],n=0;const scenes=['rice','village','beach','fiesta','windy','xmas','hall'];
   const deal=()=>{if(!bag.length){bag=order.slice();for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}
     if(n===0){const f=order.slice(0,4),k=bag.indexOf(pick(f));bag.push(bag.splice(k,1)[0])}}return bag.pop()};
-  round({type:'nonstop',scene:pick(scenes),moving:true,hearts:lives,letters:false,colors:lv==='easy',span:lv==='easy'?[60,72]:lv==='medium'?[55,79]:[57,84],
+  round({type:'nonstop',scene:pick(scenes),moving:true,hearts:lives,letters:set.ltr,colors:lv==='easy',most:p.top/p.v,span:lv==='easy'?[60,72]:lv==='medium'?[55,79]:[57,84],
     speed:g=>p.v+(p.top-p.v)*(1-Math.exp(-g.t*p.up*p.v/(p.top-p.v))),
     more(g){const id=deal(),s=S.byId[id];n++;g.add(S.parse(id),n>1?s.t:null);if(n===1)setTimeout(()=>banner(s.t),500)},
     hello:lives===1?'One mistake ends the run. Go!':'Three hearts. Go!',
     after(g){
-      const key=`Nonstop ${lv}${lives>1?', 3 hearts':''}`,best=record(key,g.freed),top=g.speed(g)/g.speed({t:0}),e=g.why;
+      const key=runKey(lv,lives),best=record(key,g.freed),top=g.speed(g)/g.speed({t:0}),e=g.why;
       goal('nonstop',1);if(g.freed>=50)badge('run50');if(g.freed>=150)badge('run150');keep();
       result({title:best?'New best run!':'Good run!',line:`You freed <b>${g.freed} birds</b> and reached ${top.toFixed(1)}\u00d7 speed.${e?`<br><span class="note">${e}</span>`:''}`,gain:g.freed,again:playNonstop,cat:'sit'});
     }});
@@ -387,12 +390,13 @@ function songSheet(id){
 
 // ---------------------------------------------------------------- nonstop
 function drawNonstop(){
-  const key=`Nonstop ${set.start}${set.lives>1?', 3 hearts':''}`,l=scores[key]||[];
+  const l=scores[runKey(set.start,set.lives)]||[];
   const P=(id,opts,v)=>`<div class="pick${opts.length===2?' two':''}" id="${id}" role="group">${opts.map(([k,t])=>`<button data-v="${k}" aria-pressed="${String(v)===String(k)}">${t}</button>`).join('')}</div>`;
   $('t-nonstop').innerHTML=`<div class="stack"><div class="hero" style="background-image:url(&quot;${A.uri(A.scene('village')).replace(/"/g,'%22')}&quot;)">${[0,1,2,3,4].map(i=>`<div class="w" style="top:${92+i*17}px"></div>`).join('')}<div class="ct" style="top:-26px">${A.cat('crouch')}</div><div class="bd" style="right:30%;top:66px">${A.bird(prog.bird)}</div><div class="bd" style="right:6%;top:100px">${A.bird('pipit')}</div></div>
   <h2>Nonstop</h2><p>Song after song without a break. The wires speed up little by little, and the run lasts until you make a mistake.</p>
   <h3>Songs</h3>${P('n1',[['easy','Easy'],['medium','Medium'],['hard','Hard']],set.start)}
   <h3>Mistakes</h3>${P('n2',[[1,'One ends it'],[3,'3 hearts']],set.lives)}
+  <h3>Letters under the birds</h3>${P('n3',[['false','Hide'],['true','Show']],set.ltr)}
   <button class="key go wide" id="ns" style="margin-top:22px">Start the run</button>
   <h3>Best runs</h3>${board(l,' birds')}
   <h2 style="margin-top:34px">Star Sprint</h2><p>How many birds can you free in 60 seconds?</p>
@@ -400,6 +404,7 @@ function drawNonstop(){
   <ul class="board">${['Easy','Medium','Hard'].map(k=>[k,scores['Star Sprint: '+k]]).filter(x=>x[1]&&x[1].length).map(([k,x])=>`<li><span>${k}: ${esc(x[0].n)}</span><b>${x[0].s} birds</b></li>`).join('')}</ul></div>`;
   $('n1').querySelectorAll('button').forEach(b=>b.onclick=()=>{set.start=b.dataset.v;save('nt_set',set);drawNonstop()});
   $('n2').querySelectorAll('button').forEach(b=>b.onclick=()=>{set.lives=+b.dataset.v;save('nt_set',set);drawNonstop()});
+  $('n3').querySelectorAll('button').forEach(b=>b.onclick=()=>{set.ltr=b.dataset.v==='true';save('nt_set',set);drawNonstop()});
   $('ns').onclick=()=>begin(playNonstop);$('sp').querySelectorAll('button').forEach(b=>b.onclick=()=>begin(()=>playSprint(b.dataset.v)));
 }
 const HARD=['','easy','easy','medium','hard','hard'];
@@ -513,4 +518,5 @@ window.NoteAdventure={version:VERSION,get round(){return G},get ear(){return ear
 
 document.fonts&&document.fonts.load('700 20px Grandstander').catch(()=>{});
 draw();toNext();
+setTimeout(()=>{const l=nextLevel();Stage.warm(l?L.WORLDS[l.world].id:'rice');Stage.warm('rice')},500);
 })();

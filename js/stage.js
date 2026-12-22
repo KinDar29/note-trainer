@@ -17,6 +17,8 @@ const letter=n=>LETTERS[((n.step%7)+7)%7];
 
 class Stage{
   constructor(canvas){this.cv=canvas;this.c=canvas.getContext('2d');this.game=null;this.fly=[];this.W=this.H=0}
+  // loads the pictures of a place ahead of time, so a round opens at once
+  static warm(id){for(const p of ['sky','far','near'])pic(id+p[0],Art.scene(id,p));if(Art.SCENES[id].top)pic(id+'t',Art.scene(id,'top'));for(const p of ['sleep','sit','crouch','pounce','dizzy'])pic('cat'+p,Art.cat(p))}
   async setScene(id){
     this.scene=id;const s=Art.SCENES[id];this.dark=!!s.dark;
     this.im={sky:pic(id+'s',Art.scene(id,'sky')),far:pic(id+'f',Art.scene(id,'far')),near:pic(id+'n',Art.scene(id,'near')),top:s.top?pic(id+'t',Art.scene(id,'top')):null};
@@ -45,8 +47,9 @@ class Stage{
     this.back=mk();cover(this.back,this.im.sky);cover(this.back,this.im.far);
     const q=this.q=Math.max(this.cv.width/1200,this.cv.height/700);
     this.nearCv=document.createElement('canvas');this.nearCv.width=Math.round(1200*q);this.nearCv.height=this.cv.height;
-    this.nearCv.getContext('2d').drawImage(this.im.near,0,this.cv.height-700*q,1200*q,700*q);
-    if(this.im.top){const h=Math.min(this.cv.height*.24,190*q),k=h/190;this.topCv=document.createElement('canvas');this.topCv.width=Math.round(1200*k);this.topCv.height=Math.round(h);this.topCv.getContext('2d').drawImage(this.im.top,0,0,1200*k,700*k)}else this.topCv=null;
+    // one pixel wider than the strip, so its edges leave no line where strips meet
+    this.nearCv.getContext('2d').drawImage(this.im.near,-1,this.cv.height-700*q,this.nearCv.width+2,700*q);
+    if(this.im.top){const h=Math.min(this.cv.height*.24,190*q),k=h/190;this.topCv=document.createElement('canvas');this.topCv.width=Math.round(1200*k);this.topCv.height=Math.round(h);this.topCv.getContext('2d').drawImage(this.im.top,-1,0,this.topCv.width+2,700*k)}else this.topCv=null;
   }
   y(n){const b=n.clef==='bass';return (b?this.yB:this.yT)-(n.step-(b?18:30))/2*this.S}
   glyph(name,x,y,k,color){const c=this.c,u=this.S/250*(k||1);c.save();c.translate(x,y);c.scale(u,-u);c.fillStyle=color||INK;c.fill(path(name));c.restore()}

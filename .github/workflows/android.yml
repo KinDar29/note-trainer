@@ -54,16 +54,19 @@ jobs:
 
   play:
     needs: build
+    name: play (${{ matrix.name }})
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { api: 26, target: google_apis, profile: pixel }
-          - { api: 30, target: google_apis, profile: pixel_4 }
-          - { api: 34, target: google_apis, profile: pixel_7 }
-          - { api: 36, target: google_apis, profile: pixel_7 }
-          - { api: 35, target: google_apis, profile: pixel_tablet }
+          - { name: android-8, api: 26, profile: pixel, gpu: swiftshader_indirect }
+          - { name: android-11, api: 30, profile: pixel_4, gpu: swiftshader_indirect }
+          - { name: android-14, api: 34, profile: pixel_7, gpu: swiftshader_indirect }
+          - { name: android-15-tablet, api: 35, profile: pixel_tablet, gpu: swiftshader_indirect }
+          - { name: android-16, api: 36, profile: pixel_7, gpu: swiftshader_indirect }
+          - { name: android-16b, api: 36, profile: medium_phone, gpu: swangle_indirect }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -78,19 +81,19 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
-          target: ${{ matrix.target }}
+          target: google_apis
           profile: ${{ matrix.profile }}
           arch: x86_64
           cores: 4
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: python3 android/test/play.py app/app-debug.apk results-${{ matrix.api }}
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: python3 android/test/play.py app/app-debug.apk results-${{ matrix.name }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: results-${{ matrix.api }}
-          path: results-${{ matrix.api }}
+          name: results-${{ matrix.name }}
+          path: results-${{ matrix.name }}
 
   # only while the app is being developed on its own branch: put everything where git can fetch it
   share:

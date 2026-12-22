@@ -102,14 +102,16 @@ def launch():
 
 sdk = int(sh('getprop ro.build.version.sdk'))
 out('Android', sh('getprop ro.build.version.release'), 'API', sdk, sh('wm size'), sh('wm density'))
+# messages about other apps of the emulator must not cover the game
+sh('settings put global hide_error_dialogs 1; settings put secure anr_show_background 0; am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS')
 sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0')
 sh('settings put system accelerometer_rotation 0; settings put system user_rotation 0')
 adb('uninstall', PKG)
 r = adb('install', APK, timeout=180)
 check('installs', b'Success' in r.stdout, (r.stdout + r.stderr).decode()[-200:].strip())
 adb('logcat', '-c')
-launch(); time.sleep(8); shot('01-home')
-p = Page()
+launch(); time.sleep(8)
+p = Page(); p.wait("window.NoteAdventure||document.body.innerText.indexOf('Update needed')>=0", 40); time.sleep(2); shot('01-home')
 ua = p.js('navigator.userAgent'); out(ua)
 chrome = int(re.search(r'Chrome/(\d+)', ua)[1])
 if chrome < 80:
@@ -137,7 +139,7 @@ p.js("document.getElementById('ok').click()"); time.sleep(2.5)
 check('Android asks again', tap_text(r'(?i)text="(while using the app|allow|only this time)"'))
 ok = p.wait("NoteAdventure.round&&NoteAdventure.round.type==='check'&&!NoteAdventure.round.paused", 12)
 check('real microphone opens', ok, '' if ok else p.js("document.getElementById('sheet').innerText"))
-time.sleep(1.5); shot('06-sound-check')
+time.sleep(3); shot('06-sound-check')
 out('sound level from the microphone', p.js('NoteAdventure.ear&&NoteAdventure.ear.level'))
 
 # ------------------------------------------------ leaving the app closes the microphone
