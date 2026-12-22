@@ -1,7 +1,7 @@
 // Menus, microphone, rewards and rounds.
 (function(){
 'use strict';
-const VERSION='2.0.0';
+const VERSION='2.0.1';
 const $=id=>document.getElementById(id), S=Songs, L=Levels, A=Art, ic=A.icon;
 const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const midi=f=>69+12*Math.log2(f/440);
@@ -102,10 +102,11 @@ const smallStars=n=>[1,2,3].map(k=>`<span class="${k<=n?'on':''}">${ic('star')}<
 const stage=new Stage($('cv'));let G=null,raf=0,lastT=0,again=null;
 function loop(ts){
   if($('play').hidden){raf=0;return}
+  raf=requestAnimationFrame(loop);                  // first, so that no error can ever stop the picture
   const t=ts/1000,dt=Math.min(.05,Math.max(0,t-lastT));lastT=t;
   if(G){stage.game=G;G.update(dt,t);stage.draw(t)}
-  raf=requestAnimationFrame(loop);
 }
+const roll=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
 const say=(t,c)=>{const p=$('say').lastElementChild.previousElementSibling;p.textContent=t;p.className=c||''};
 let bannerT=0;const banner=t=>{const b=$('banner');b.textContent=t;b.classList.add('on');clearTimeout(bannerT);bannerT=setTimeout(()=>b.classList.remove('on'),2200)};
 const CHEER=['Lovely!','Super!','Galing!','Sharp eyes!','Beautiful!','Wow!'];
@@ -162,7 +163,7 @@ async function round(o,list){
   $('skip').textContent=o.type==='check'?'Skip this check':'Skip this bird';$('skip').hidden=o.type==='cal'||!!o.listen;
   piano(g);say(o.hello||'Press the key for the glowing bird.');
   g.cam=-1e9;g.cam=g.notes[0].x-(g.moving?g.lead()+4:g.anchor()+7);g.paused=false;
-  awake(true);lastT=performance.now()/1000;if(!raf)raf=requestAnimationFrame(loop);
+  awake(true);lastT=performance.now()/1000;roll();
 }
 function leave(){
   if(G)G.paused=true;G=null;stopTune();awake(false);closeMic();shut();$('play').hidden=true;$('home').hidden=false;keep();save('nt_stats',stats);save('nt_scores',scores);draw();
@@ -170,7 +171,7 @@ function leave(){
 function pause(){
   if(!G||G.over||G.paused)return;G.paused=true;stopTune();
   sheet(`<h2 class="big mid">Paused</h2><div class="btns"><button class="key go wide" id="p1">Keep playing</button><button class="key wide" id="p2">Start again</button><button class="key wide" id="p3">Stop</button></div>`);
-  $('p1').onclick=async()=>{const g=G;if(g.listen){shut();again();return}if(!await openMic())return;shut();ear.reset();if(g.moving)g.hold=Math.max(g.hold,1.4);g.paused=false};
+  $('p1').onclick=async()=>{const g=G;if(g.listen){shut();again();return}if(!await openMic())return;shut();ear.reset();if(g.moving)g.hold=Math.max(g.hold,1.4);g.paused=false;roll()};
   $('p2').onclick=()=>again&&again();$('p3').onclick=leave;
 }
 $('pause').innerHTML=ic('pause');$('pause').onclick=pause;

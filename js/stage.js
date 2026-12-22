@@ -16,7 +16,7 @@ const ready=i=>i.complete&&i.naturalWidth?Promise.resolve():new Promise(r=>{i.on
 const letter=n=>LETTERS[((n.step%7)+7)%7];
 
 class Stage{
-  constructor(canvas){this.cv=canvas;this.c=canvas.getContext('2d');this.game=null;this.fly=[];this.W=this.H=0}
+  constructor(canvas){this.cv=canvas;this.c=canvas.getContext('2d');this.game=null;this.fly=[];this.W=this.H=this.frames=0}
   // loads the pictures of a place ahead of time, so a round opens at once
   static warm(id){for(const p of ['sky','far','near'])pic(id+p[0],Art.scene(id,p));if(Art.SCENES[id].top)pic(id+'t',Art.scene(id,'top'));for(const p of ['sleep','sit','crouch','pounce','dizzy'])pic('cat'+p,Art.cat(p))}
   async setScene(id){
@@ -24,7 +24,8 @@ class Stage{
     this.im={sky:pic(id+'s',Art.scene(id,'sky')),far:pic(id+'f',Art.scene(id,'far')),near:pic(id+'n',Art.scene(id,'near')),top:s.top?pic(id+'t',Art.scene(id,'top')):null};
     for(const p of ['sleep','sit','crouch','pounce','dizzy'])pic('cat'+p,Art.cat(p));
     await Promise.all([...Object.values(this.im).filter(Boolean),...['sleep','sit','crouch','pounce','dizzy'].map(p=>pics['cat'+p])].map(ready));
-    this.W=0;this.layout();
+    // paint again even when the size and the range of notes are the same as in the round before
+    this.key='';this.layout();
   }
   layout(){
     const r=this.cv.getBoundingClientRect();if(!r.width||!r.height||!this.im)return;
@@ -32,7 +33,7 @@ class Stage{
     const grand=g&&g.clef==='grand';
     let hi=grand?38:g&&g.clef==='bass'?26:38,lo=grand?0:g&&g.clef==='bass'?18:30;
     if(g&&!grand)for(const n of g.notes){hi=Math.max(hi,n.step);lo=Math.min(lo,n.step)}
-    const key=[W,H,d,hi,lo,grand,this.scene].join();if(key===this.key)return;this.key=key;
+    const key=[W,H,d,hi,lo,grand,this.scene].join();if(key===this.key&&this.W)return;this.key=key;
     this.W=W;this.H=H;this.d=d;this.cv.width=Math.round(W*d);this.cv.height=Math.round(H*d);
     // room above for Muning and wings, below for the letter
     const up=5.2,down=2.9,span=grand?(38-30)/2+5.4+4+2.4:(hi-lo)/2;
@@ -146,6 +147,7 @@ class Stage{
       if(pose==='sleep'){c.fillStyle=INK;for(let z=0;z<3;z++){const q=(time*.45+z/3)%1;c.globalAlpha=(1-q)*.8;c.font=`700 ${(.7+.5*q)*S}px Grandstander, sans-serif`;c.fillText('z',2.7*S+h*1.12+q*S*1.1,feet-h*.62-q*S*1.7)}c.globalAlpha=1}
     }
     this.fly=this.fly.filter(f=>time-f.t0<f.life);for(const f of this.fly)this.flying(f,time);
+    this.frames++;                                  // lets a test see that the picture is alive
   }
 }
 

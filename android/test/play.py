@@ -118,7 +118,7 @@ if chrome < 80:
     # a WebView this old cannot run the game: it must say so instead of staying blank
     check('old WebView: shows how to update', 'Update needed' in p.js('document.body.innerText'))
     out('RESULT', 'FAILED ' + ', '.join(bad) if bad else 'OK'); sys.exit(1 if bad else 0)
-check('game starts', p.js('window.NoteAdventure&&NoteAdventure.version') == '2.0.0')
+check('game starts', p.js('window.NoteAdventure&&NoteAdventure.version') == '2.0.1')
 check('own typeface loads', p.wait("document.fonts.check('700 20px Grandstander')"))
 check('page is secure', p.js('window.isSecureContext'))
 check('no internet permission', 'android.permission.INTERNET' not in sh(f'dumpsys package {PKG}'))
