@@ -209,10 +209,17 @@ if not found:
     tap_text(r'(?i)content-desc="(show roots|open navigation drawer|[^"]*roots[^"]*)"', 2); time.sleep(1.5); shot('08f-places')
     tap_text(r'(?i)text="downloads?"', 2); time.sleep(2.5); shot('08g-downloads'); found = tap_text(r'(?i)text="note-test\.mid"', 3)
 if found:
-    # the picker of Android 11 does not react to a tap without any length, so press like a finger
-    for hold, up in ((90, 0), (90, 180), (160, 90)):
-        read = p.wait("document.getElementById('mr')", 6)
-        if read or not tap_text(r'(?i)text="note-test\.mid"', 2, hold, up): break
+    read = p.wait("document.getElementById('mr')", 8)
+    if not read:
+        # The picker of Android 11 only listens to a real finger, not to the taps of this test.
+        # It does listen to a keyboard: move to the file, then press Enter.
+        for _ in range(16):
+            sh('input keyevent KEYCODE_TAB'); time.sleep(.3); sh('uiautomator dump /sdcard/w.xml'); x = sh('cat /sdcard/w.xml')
+            box = lambda n: tuple(map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups()))
+            name = [box(n) for n in re.findall(r'<node [^>]*>', x) if re.search(r'(?i)text="note-test\.mid"', n)]
+            on = [box(n) for n in re.findall(r'<node [^>]*>', x) if 'focused="true"' in n]
+            if name and any(o[0] <= name[0][0] and o[1] <= name[0][1] and o[2] >= name[0][2] and o[3] >= name[0][3] and o[3] - o[1] < 900 for o in on):
+                sh('input keyevent KEYCODE_ENTER'); break
     read = read or p.wait("document.getElementById('mr')", 6)
     check('the app reads the chosen file', read); time.sleep(.6); shot('08h-midi')
     out('hands:', p.js("[...document.querySelectorAll('#sheet select')].map(s=>s.selectedOptions[0].text).join(' / ')"))
