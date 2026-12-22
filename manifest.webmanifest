@@ -1,0 +1,33 @@
+{
+ "name": "Note Adventure",
+ "short_name": "Note Adventure",
+ "description": "Learn to read piano notes with your own piano or keyboard.",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#dcf0fb",
+ "theme_color": "#1b2a49",
+ "categories": [
+  "education",
+  "games",
+  "kids"
+ ],
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

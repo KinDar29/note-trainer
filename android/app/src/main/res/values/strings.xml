@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Note Adventure</string>
+    <string name="no_webview">Note Adventure needs Android System WebView. Open the Play Store, install or update "Android System WebView", then open the game again.</string>
+    <string name="backup_label">Note Adventure backup code</string>
+</resources>

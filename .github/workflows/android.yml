@@ -1,0 +1,106 @@
+name: Android app
+
+# Builds the Android app, then installs it on real Android versions and plays it.
+# The files are under "Artifacts" on the page of each run. The release files are not
+# signed unless the four NOTE_ secrets exist (see README.md).
+
+on:
+  push:
+    branches: [main, android-app]
+    paths: ['android/**', 'js/**', 'fonts/**', 'index.html', 'style.css', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        working-directory: android
+        env:
+          KEYSTORE: ${{ secrets.NOTE_KEYSTORE_BASE64 }}
+          NOTE_KEYSTORE_PASSWORD: ${{ secrets.NOTE_KEYSTORE_PASSWORD }}
+          NOTE_KEY_ALIAS: ${{ secrets.NOTE_KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/note.jks"
+            export NOTE_KEYSTORE_PATH="$RUNNER_TEMP/note.jks"
+          fi
+          ./gradlew assembleDebug assembleRelease bundleRelease lintRelease --stacktrace
+      - name: Collect
+        if: always()
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/*/*.apk android/app/build/outputs/bundle/release/*.aab out/ || true
+          cp android/app/build/reports/lint-results-release.txt android/app/build/reports/lint-results-release.html out/ || true
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: app
+          path: out
+
+  play:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 26, target: google_apis, profile: pixel }
+          - { api: 30, target: google_apis, profile: pixel_4 }
+          - { api: 34, target: google_apis, profile: pixel_7 }
+          - { api: 36, target: google_apis, profile: pixel_7 }
+          - { api: 35, target: google_apis, profile: pixel_tablet }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: app, path: app }
+      - name: Let the emulator use hardware speed
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: pip install websocket-client
+      - name: Play
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          profile: ${{ matrix.profile }}
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: python3 android/test/play.py app/app-debug.apk results-${{ matrix.api }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ matrix.api }}
+          path: results-${{ matrix.api }}
+
+  # only while the app is being developed on its own branch: put everything where git can fetch it
+  share:
+    if: always() && github.ref == 'refs/heads/android-app'
+    needs: [build, play]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: all }
+      - run: |
+          cd all && git init -q -b ci-results && git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -q -m "Results of run ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-results
