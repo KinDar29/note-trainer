@@ -493,16 +493,18 @@ function left(id){
   out.beats=end;return out;
 }
 const NAME=['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'];
-// both hands in the order they are played; notes of one moment share a step
-function both(id){
-  const all=parse(id).map(n=>({...n,hand:'r',clef:'treble'})).concat(left(id).map(n=>({...n,hand:'l',clef:'bass'}))).sort((a,b)=>a.beat-b.beat||a.m-b.m);
-  let k=-1,b=-1;for(const n of all){if(n.beat>b+.02){k++;b=n.beat}else n.beat=b;n.step2=k}
-  all.forEach((n,i)=>{const nx=all.slice(i+1).find(x=>x.step2!==n.step2);n.gap=i+1<all.length&&all[i+1].step2===n.step2?0:nx?nx.beat-n.beat:n.dur});
-  all.beats=Math.max(parse(id).beats||0,left(id).beats||0);return all;
+// two hands in the order they are played. Notes of one moment share the number mo, and gap says how many
+// beats later the next moment comes (0 when another note belongs to the same moment).
+function join(r,l){
+  const all=r.map(n=>({...n,hand:'r',clef:'treble'})).concat(l.map(n=>({...n,hand:'l',clef:'bass'}))).sort((a,b)=>a.beat-b.beat||a.m-b.m);
+  let k=-1,at=-1;for(const n of all){if(n.beat>at+.02){k++;at=n.beat}else n.beat=at;n.mo=k}
+  all.sort((a,b)=>a.mo-b.mo||a.m-b.m);let next=null;for(let i=all.length-1;i>=0;i--){const n=all[i],last=i+1===all.length||all[i+1].mo!==n.mo;if(last)next=i+1<all.length?all[i+1].beat-n.beat:n.dur;n.gap=last?next:0}
+  all.beats=Math.max(r.beats||0,l.beats||0);return all;
 }
+const both=id=>join(parse(id),left(id));
 // for songs that are not in the list yet: their keys, and how many notes they have
 const keys=n=>n.split(/\s+/).filter(w=>w&&w!=='|'&&w[0]!=='R').map(w=>pitch(w.split(':')[0]).m), count=n=>keys(n).length;
 // songs the player adds: kept on the device, never part of the list above
 function mine(list){for(const k in byId)if(byId[k].me)delete byId[k];for(const s of list)byId[s.id]={...s,g:'me',me:1}}
-return {list:S,byId,parse,pitch,chords,bars,mine,keys,count,left,both};
+return {list:S,byId,parse,pitch,chords,bars,mine,keys,count,left,both,join,read:t=>read(t,0)};
 });

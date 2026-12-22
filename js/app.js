@@ -1,7 +1,7 @@
 // Menus, microphone, rewards and rounds.
 (function(){
 'use strict';
-const VERSION='2.1.0';
+const VERSION='2.2.0';
 const $=id=>document.getElementById(id), S=Songs, L=Levels, A=Art, ic=A.icon;
 const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const midi=f=>69+12*Math.log2(f/440);
@@ -13,7 +13,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 let cal=load('nt_cal',{}),profiles=load('nt_profiles',{}),active=load('nt_active',''),stats=load('nt_stats',{}),scores=load('nt_scores',{});
-let set={sens:70,any:false,unlock:false,solfa:false,lives:1,start:'easy',style:'',ltr:false,ok:false,...load('nt_set',{})};
+let set={sens:70,any:false,unlock:false,solfa:false,lives:1,start:'easy',style:'',ltr:false,hand:'r',ok:false,...load('nt_set',{})};
 // songs the player added, and for which songs the letters are wanted
 let own=load('nt_own',[]),ltr=load('nt_ltr',{});S.mine(own);
 const letters=(id,d)=>ltr[id]===undefined?!!d:ltr[id];
@@ -21,8 +21,8 @@ const keepLetters=(id,v)=>{ltr[id]=!!v;save('nt_ltr',ltr)};
 let prog=upgrade(load('nt_prog',{}));
 // the first version kept stars by level number and called gems "points"
 function upgrade(p){
-  if(p.v===2)return {stars:{},songs:{},gems:0,notes:0,badges:[],birds:['maya'],bird:'maya',days:{},daily:{},week:{},...p};
-  const q={v:2,stars:{},songs:{},gems:Math.floor((p.points||0)/10),notes:p.notes||0,badges:p.badges||[],birds:['maya'],bird:'maya',days:{},daily:{},week:{}};
+  if(p.v===2)return {stars:{},songs:{},hands:{l:{},b:{}},pairs:0,gems:0,notes:0,badges:[],birds:['maya'],bird:'maya',days:{},daily:{},week:{},...p};
+  const q={v:2,stars:{},songs:{},hands:{l:{},b:{}},pairs:0,gems:Math.floor((p.points||0)/10),notes:p.notes||0,badges:p.badges||[],birds:['maya'],bird:'maya',days:{},daily:{},week:{}};
   for(const k in p.stars||{})if(L.OLD[k])q.stars[L.OLD[k]]=Math.max(q.stars[L.OLD[k]]||0,p.stars[k]);
   return q;
 }
@@ -66,11 +66,15 @@ async function openMic(){
   clearInterval(timer);timer=setInterval(listen,16);return true;
 }
 function closeMic(){clearInterval(timer);timer=0;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;an=null;level=0}
-let shown=0;
+let shown=0,moment=-1;
 function listen(){
   if(!an||!G||G.paused||G.listen)return;
-  an.getFloatTimeDomainData(buf);
-  const w=G.target(),ev=ear.frame(buf,ctx.currentTime,w?w.m:null,gate());
+  an.getFloatTimeDomainData(buf);let ev=null;
+  if(G.hands){
+    // two hands: ask only for the keys of this moment
+    const w=G.wants();if(!w)return;if(w.mo!==moment){moment=w.mo;ear.newStep()}
+    for(const e of ear.hands(buf,ctx.currentTime,w.want,w.got,w.prev,gate()))G.hand(e);
+  }else{const w=G.target();ev=ear.frame(buf,ctx.currentTime,w?w.m:null,gate())}
   level=Math.max(ear.level,level*.9);
   if(++shown%6===0)$('mic').className=level>gate()?'hear':'';
   if(probe)measuring();
@@ -134,25 +138,34 @@ const ui={
   wrong(n,m,tries,g){
     const s=stats[n.m]||(stats[n.m]={r:0,w:0});if(tries===1)s.w++;
     if(m===null)say('Muning got there first!','bad');
+    else if(g.hands)say(`That was ${keyName(m)}. ${n.hand==='l'?'Left':'Right'} hand: find ${tries>=2&&!g.moving||g.letters?name(n):'the glowing bird'}.`,'bad');
     else say(tries>=2&&!g.moving?`That was ${keyName(m)}. Find ${name(n)}.`:`That was ${keyName(m)}. Look again.`,'bad');
     piano(g);
   },
   octave(n,m){say(m>n.m?`Right letter! Now the ${name(n)} further left.`:`Right letter! Now the ${name(n)} further right.`,'bad')},
   title:banner,
-  stuck(n){G.tries[G.i]=Math.max(2,G.tries[G.i]||0);say(`This one is ${name(n)}. Press the lit key.`);piano(G)},
+  together(a,b,g){prog.pairs++;if(prog.pairs>=100)badge('pairs');say(`${name(a.m<b.m?a:b)} and ${name(a.m<b.m?b:a)} together!`,'ok')},
+  half(n){say(`Now the ${n.hand==='l'?'left':'right'} hand too${G.letters?': '+name(n):''}.`);piano(G)},
+  stuck(n){
+    if(G.hands){
+      const now=G.notes.filter((x,k)=>k>=G.i&&x.mo===n.mo);now.forEach((x,k)=>{G.tries[G.i+k]=Math.max(2,G.tries[G.i+k]||0)});
+      say(now.map(x=>`${x.hand==='l'?'Left':'Right'} hand: ${name(x)}.`).join(' '));piano(G);return}
+    G.tries[G.i]=Math.max(2,G.tries[G.i]||0);say(`This one is ${name(n)}. Press the lit key.`);piano(G)},
   done(g){piano(g);if(g.after)setTimeout(()=>{if(G===g)g.after(g)},g.won?900:1500)}
 };
 // a small keyboard under the wires; the wanted key lights up when help is due
 let pianoKey='';
 function piano(g){
-  const n=g.write?g.notes[g.notes.length-1]:g.notes[g.i],h=n&&!g.write?g.help(g.i):{},lit=n&&!g.over&&(g.write||n.fresh||(g.tries[g.i]||0)>=2)?n.m:0;
+  const n=g.write?g.notes[g.notes.length-1]:g.notes[g.i],h=n&&!g.write?g.help(g.i):{},lit={};
+  // yellow for the right hand, blue for the left one
+  if(n&&!g.over)g.notes.forEach((x,k)=>{if((x===n||g.hands&&k>g.i&&x.mo===n.mo)&&(g.write||x.fresh||(g.tries[k]||0)>=2))lit[x.m]=x.hand==='l'?'#7cc8ff':'#ffc531'});
   const ks=g.write?[Math.min(60,...g.keys),Math.max(72,...g.keys)]:g.span||[60,72];let lo=ks[0]-ks[0]%12,hi=ks[1]+(11-ks[1]%12);if(ks[1]%12===0)hi=ks[1];if(hi-lo<12)hi=lo+12;
-  const id=[lo,hi,lit,!!g.letters,set.solfa,h.letter].join();if(id===pianoKey)return;pianoKey=id;
+  const small=hi-lo>24,id=[lo,hi,JSON.stringify(lit),!!g.letters,set.solfa,h.letter].join();if(id===pianoKey)return;pianoKey=id;
   let w='',b='',x=0;const W=20,H=58;
   for(let m=lo;m<=hi;m++){
-    if([1,3,6,8,10].includes(m%12)){b+=`<rect x="${x-6}" y="0" width="12" height="36" rx="1.5" fill="${m===lit?'#ffc531':'#1b2a49'}" stroke="#1b2a49" stroke-width="1.6"/>`;continue}
-    w+=`<rect x="${x}" y="0" width="${W}" height="${H}" rx="2.5" fill="${m===lit?'#ffc531':'#fff'}" stroke="#1b2a49" stroke-width="1.6"/>`;
-    if(m%12===0||m===lit||g.letters)w+=`<text x="${x+W/2}" y="${H-6}" font-family="Grandstander" font-weight="700" font-size="${set.solfa?8.5:11}" text-anchor="middle" fill="${m%12===0||m===lit?'#1b2a49':'#7c89a3'}">${keyName(m)}</text>`;
+    if([1,3,6,8,10].includes(m%12)){b+=`<rect x="${x-6}" y="0" width="12" height="36" rx="1.5" fill="${lit[m]||'#1b2a49'}" stroke="#1b2a49" stroke-width="1.6"/>`;continue}
+    w+=`<rect x="${x}" y="0" width="${W}" height="${H}" rx="2.5" fill="${lit[m]||'#fff'}" stroke="#1b2a49" stroke-width="1.6"/>`;
+    if(m%12===0||lit[m]||g.letters&&!small)w+=`<text x="${x+W/2}" y="${H-6}" font-family="Grandstander" font-weight="700" font-size="${set.solfa?8.5:small?14:11}" text-anchor="middle" fill="${m%12===0||lit[m]?'#1b2a49':'#7c89a3'}">${keyName(m)}</text>`;
     x+=W;
   }
   $('piano').innerHTML=A.svg(x+2,H+2,`<g transform="translate(1 1)">${w}${b}</g>`);
@@ -162,8 +175,10 @@ async function round(o,list){
   for(const k of ['hearts','clock','speed','count'])$(k).textContent='';
   $('pal').innerHTML=A.bird(prog.bird);$('mic').innerHTML=ic('ear');pianoKey='';
   const g=new Game(stage,{name,anyOctave:set.any,...o},ui);if(list)g.add(list);if(g.more)g.more(g);
+  // several verses, one after the other
+  if(o.parts)o.parts.forEach((p,k)=>g.add(p.n,k?p.t:null));if(o.parts&&o.parts[0].t)setTimeout(()=>{if(G===g)banner(o.parts[0].t)},500);
   const ms=g.keys;g.span=o.span||[Math.min(...ms),Math.max(...ms)];
-  G=g;stage.fly=[];stage.game=g;await stage.setScene(o.scene||'rice');
+  G=g;moment=-1;stage.fly=[];stage.game=g;await stage.setScene(o.scene||'rice');
   if(ear){const wide=g.moving?0:6;ear.setRange(g.span[0]-wide,g.span[1]+(wide?3:0));ear.reset()}
   $('track').hidden=g.type==='practice'||g.type==='check'||!!g.write;barAt=-1;bar(g.seconds?1:0);ui.hearts(g.left,g.hearts);if(g.type==='chase'||g.type==='nonstop'||g.type==='sprint')$('count').textContent='0';
   $('skip').textContent=o.type==='check'?'Skip this check':o.write?'Take the last one back':'Skip this bird';$('skip').hidden=o.type==='cal'||!!o.listen;$('fin').hidden=!o.write;
@@ -176,7 +191,7 @@ function leave(){
 }
 function pause(){
   if(!G||G.over||G.paused)return;G.paused=true;stopTune();
-  const tick=['song','run','practice'].includes(G.type);
+  const tick=['song','run','practice','duet','hands'].includes(G.type)||G.hands&&G.type==='chase';
   sheet(`<h2 class="big mid">Paused</h2>${tick?`<label class="tick" style="justify-content:center"><input type="checkbox" id="pl"${G.letters?' checked':''}> Show letters</label>`:''}<div class="btns"><button class="key go wide" id="p1">Keep playing</button><button class="key wide" id="p2">Start again</button><button class="key wide" id="p3">Stop</button></div>`);
   $('p1').onclick=async()=>{const g=G;if(g.listen){shut();again();return}if(!await openMic())return;shut();ear.reset();if(g.moving)g.hold=Math.max(g.hold,1.4);g.paused=false;roll()};
   $('p2').onclick=()=>again&&again();$('p3').onclick=leave;
@@ -223,52 +238,92 @@ function randomBirds(pool,n,fresh){
 const pools=l=>L.pool(l.notes);
 
 function playLevel(id){
-  const l=L.byId[id],w=L.WORLDS[l.world],o={scene:w.id,clef:l.clef||'treble',songId:l.song,letters:l.song?letters(l.song,l.letters):false,after:g=>levelDone(l,g)};
-  if(l.k==='song')round({...o,type:'song',hello:'Play the tune. The birds wait for you.'},S.parse(l.song,l.shift));
-  if(l.k==='run')round({...o,type:'run',moving:true,hearts:3,speed:()=>l.v,hello:'Free each bird before it reaches Muning!'},S.parse(l.song,l.shift));
+  const l=L.byId[id],w=L.WORLDS[l.world],o={scene:w.id,clef:l.clef||'treble',songId:l.song,letters:l.song?letters(l.song,l.letters):!!l.letters,after:g=>levelDone(l,g)};
+  const two={hands:true,clef:'grand'},parts=l.song?L.plan(l).map(p=>({t:p.t,n:p.hand?forHand(p.song,p.hand,true):S.parse(p.song,l.shift)})):null;
+  if(l.k==='song')round({...o,type:'song',parts,hello:'Play the tune. The birds wait for you.'});
+  if(l.k==='run')round({...o,type:'run',moving:true,hearts:3,speed:()=>l.v,parts,hello:'Free each bird before it reaches Muning!'});
+  if(l.k==='duet')round({...o,...two,type:'duet',parts,hello:'Your right hand begins. The birds wait for you.'});
+  if(l.k==='hands')round({...o,...two,type:'hands',hello:HANDS[l.p][1]},Hands.make(l.p,l.n));
   if(l.k==='lesson'){const f=L.pool(l.fresh);round({...o,type:'lesson',letters:true,hello:'New birds! Press the lit key.'},randomBirds(pools(l),l.n,f))}
   if(l.k==='quiz')round({...o,type:'quiz',hello:'No letters now. Read the wires.'},randomBirds(pools(l),l.n));
-  if(l.k==='chase')round({...o,type:'chase',moving:true,hearts:3,speed:g=>l.v*(1+.35*g.i/Math.max(1,g.notes.length)),hello:'Muning is hunting! Free the birds.'},randomBirds(pools(l),l.n));
+  if(l.k==='chase')round({...o,...(l.p?two:{}),type:'chase',moving:true,hearts:3,back:25,speed:g=>l.v*(1+.35*g.i/Math.max(1,g.notes.length)),hello:'Muning is hunting! Free the birds.'},l.p?Hands.make(l.p,l.n):randomBirds(pools(l),l.n));
 }
+// the notes of one hand (r, l) or of both (b); as: ready for a round with two staves
+const forHand=(id,h,as,cut)=>{const c=cut||(x=>x),r=h==='l'?[]:c(S.parse(id)),l=h==='r'?[]:c(S.left(id));return h==='b'||as?S.join(r,l):h==='l'?l:r};
+// what each exercise for two hands asks for, and the first thing the game says
+const PLACE='Right thumb on middle C, left little finger on the C below it. Every finger keeps its own key.';
+const HANDS={
+  phrase:['Four birds for the right hand, then four for the left.','Right hand first, then the left.'],
+  turns:['The hands take turns, one bird each.','One hand after the other.'],
+  mirror:['Press two keys at the same time. The hands move apart and come back, like in a mirror.','Both keys at the same time.'],
+  holdl:['The left hand holds a long note while the right hand plays four.','Hold the left key while the right hand moves.'],
+  holdr:['Now the right hand holds the long note and the left hand moves.','Hold the right key while the left hand moves.'],
+  half:['Two birds for the right hand while the left hand plays one.','Left hand slow, right hand quick.'],
+  swap:['The long note changes hands in every bar.','Watch which hand holds the long note.'],
+  waltz:['Left on one, right on two and three, like a dance.','Left, right, right. Left, right, right.'],
+  apart:['Each hand goes its own way, and there are no letters.','No letters now. Read both staves.']
+};
 const ratioStars=r=>r>=.9?3:r>=.75?2:r>=.5?1:0;
-const starsOf=g=>g.moving?(!g.won?0:g.left===g.hearts?3:g.left===g.hearts-1?2:1):ratioStars(g.clean/g.notes.length);
+// a long chase forgives one mistake
+const starsOf=g=>{const x=g.notes.length>=60?1:0;return g.moving?(!g.won?0:g.lost<=x?3:g.lost<=1+2*x?2:1):ratioStars(g.clean/g.notes.length)};
+const pairLine=g=>g.pairs?` ${g.together} of ${g.pairs} pairs landed together.`:'';
 function levelDone(l,g){
   const st=starsOf(g),before=prog.stars[l.id]||0,bonus=st*10;
-  if(st>before)prog.stars[l.id]=st;if(l.song)songStars(l.song,st);
+  if(st>before)prog.stars[l.id]=st;if(l.song&&!l.clef)songStars(l.song,st,l.k==='duet'?'b':'r');
   prog.gems+=bonus;if(st){goal('level',1);if(l.song)goal('song',1)}if(st===3)goal('three',1);
-  if(l.song&&st){badge('song');played(l.song)}if(l.k==='chase'&&st)badge('chase');if(L.WORLDS[l.world].levels.every(x=>prog.stars[x.id]))badge('w'+L.WORLDS[l.world].key);if(L.list.every(x=>prog.stars[x.id]))badge('champ');
+  if(l.song&&st){badge('song');played(l.song);if(l.k==='duet')duet()}if(l.k==='chase'&&st)badge('chase');if(L.WORLDS[l.world].levels.every(x=>prog.stars[x.id]))badge('w'+L.WORLDS[l.world].key);if(L.list.every(x=>prog.stars[x.id]))badge('champ');
   keep();
   const nx=L.list[l.pos+1];
   result({st,title:st?'Level complete':g.moving?'Muning won this time':'Almost there',
-    line:st?`${g.clean} of ${g.notes.length} birds on the first try.`:g.moving?`You freed ${g.freed} birds. Try once more.`:`${g.clean} of ${g.notes.length} on the first try. Half of them wins a star.`,
+    line:st?`${g.clean} of ${g.notes.length} birds on the first try.${pairLine(g)}`:g.moving?`You freed ${g.freed} birds. Try once more.`:`${g.clean} of ${g.notes.length} on the first try. Half of them wins a star.`,
     gain:g.freed+bonus,next:st&&nx&&open(nx)?()=>levelSheet(nx.id):null,again:()=>playLevel(l.id),cat:g.moving?(st?'dizzy':'sit'):null});
 }
-const songStars=(id,st)=>{if(st>(prog.songs[id]||0))prog.songs[id]=st};
+const shelfOf=h=>h==='r'?prog.songs:prog.hands[h];
+const songStars=(id,st,h)=>{const p=shelfOf(h||'r');if(st>(p[id]||0))p[id]=st};
+const duet=()=>{goal('both',1);badge('duet')};
 function result(o){
   if(o.st)jingle([[72,0,.18],[76,.12,.18],[79,.24,.18],[84,.36,.6]]);else jingle([[67,0,.22],[64,.18,.4]]);
-  sheet(`${o.cat?`<div class="pics">${A.cat(o.cat)}${A.bird(prog.bird)}</div>`:''}${o.st!==undefined?starRow(o.st):''}<h2 class="big mid">${o.title}</h2><p class="mid">${o.line}</p><p class="mid"><span class="gain">${ic('gem')} +${o.gain}</span></p>${newBadges()}<div class="btns">${o.next?'<button class="key go wide" id="nx">Next level</button>':''}<button class="key wide${o.next?'':' go'}" id="ag">Play again</button><button class="key wide" id="hm">Done</button></div>`);
+  sheet(`${o.cat?`<div class="pics">${A.cat(o.cat)}${A.bird(prog.bird)}</div>`:''}${o.st!==undefined?starRow(o.st):''}<h2 class="big mid">${o.title}</h2><p class="mid">${o.line}</p><p class="mid"><span class="gain">${ic('gem')} +${o.gain}</span></p>${newBadges()}<div class="btns">${o.next?`<button class="key go wide" id="nx">${o.nextText||'Next level'}</button>`:''}<button class="key wide${o.next?'':' go'}" id="ag">Play again</button><button class="key wide" id="hm">Done</button></div>`);
   if(o.next)$('nx').onclick=o.next;$('ag').onclick=o.again;$('hm').onclick=leave;again=o.again;
 }
 
 // ---------------------------------------------------------------- hearing a song first, alone or with the band
 let tune=[];const stopTune=()=>{Band.stop();const t=ctx?ctx.currentTime:0;tune.forEach(g=>{try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(0,t)}catch(e){}});tune=[]};
-async function hear(id,shift,back,scene,clef,band){
-  audio();stopTune();const s=S.byId[id],bpm=s.bpm,late=b=>band?Band.warp(s,b):b,bs=S.bars(id);
-  const ns=S.parse(id,shift),total=ns.beats,list=ns.map(n=>({...n,beat:late(n.beat)}));again=()=>hear(id,shift,back,scene,clef,band);
-  await round({type:'listen',listen:true,letters:true,scene,clef,bpm,beats:total,hello:band?'Here comes the band!':'Listen and watch the birds.',after:()=>back()},list);
+// o: shift (octaves), scene, clef, band, hand (r, l or b), cut (only a part of the song)
+async function hear(id,back,o){
+  audio();stopTune();const s=S.byId[id],bpm=s.bpm,band=o.band,late=b=>band?Band.warp(s,b):b,bs=S.bars(id),two=o.hand==='b';
+  const ns=o.shift?S.parse(id,o.shift):forHand(id,o.hand||'r',false,o.cut),total=ns.beats,list=ns.map(n=>({...n,beat:late(n.beat)}));again=()=>hear(id,back,o);
+  await round({type:'listen',listen:true,letters:true,hands:two,scene:o.scene,clef:two?'grand':o.clef,bpm,beats:total,hello:band?'Here comes the band!':'Listen and watch the birds.',after:()=>back()},list);
   // the drummer counts four before the band starts
   const taps=band?Band.count(s):0,wait=taps?.35+(taps+Math.max(0,s.bar-bs[0].len))*60/bpm:1,t=ctx.currentTime+wait;G.t0=performance.now()/1000+wait;
-  tune=ns.map(n=>tone(n.m,t+late(n.beat)*60/bpm,(late(n.beat+n.dur)-late(n.beat))*60/bpm,band?.3:.22));
+  tune=ns.map(n=>tone(n.m,t+late(n.beat)*60/bpm,(late(n.beat+n.dur)-late(n.beat))*60/bpm,n.hand==='l'?.15:band?.3:.22));
   if(band)Band.play(ctx,s,bs,S.chords(id),t,bpm);
 }
 
 // ---------------------------------------------------------------- songs, nonstop, sprint, practice
+// Long songs can be learned in parts of about eight bars. Returns the beats where the parts begin and end.
+function partsOf(id){
+  const s=S.byId[id],bs=S.bars(id),end=S.parse(id).beats,at=[];
+  if(S.parse(id).length+S.left(id).length<=90)return [];
+  if(bs.length>1)for(let k=0;k<bs.length;k+=8)at.push(bs[k].at);else for(let b=0;b<end;b+=8*s.bar)at.push(b);
+  const out=at.map((b,k)=>[b,k+1<at.length?at[k+1]:end+1]),n=p=>S.parse(id).filter(x=>x.beat>=p[0]&&x.beat<p[1]).length;
+  // no part without birds, and no tiny one at the end
+  for(let k=out.length-1;k>0;k--)if(n(out[k])<5){out[k-1][1]=out[k][1];out.splice(k,1)}
+  if(out.length>1&&n(out[0])<5){out[1][0]=out[0][0];out.shift()}
+  return out.length>1?out:[];
+}
+const cutter=p=>p?ns=>{const r=ns.filter(n=>n.beat>=p[0]-1e-6&&n.beat<p[1]-1e-6).map(n=>({...n,beat:n.beat-p[0]}));r.beats=Math.min(ns.beats,p[1])-p[0];return r}:null;
+// o: hand (r, l or b), part (0 is the whole song), race and its speed v
 function playSong(id,o){
-  const s=S.byId[id],q={scene:sceneOf(s),clef:s.clef||'treble',songId:id,letters:letters(id,s.lv<3)};
-  const done=g=>{const st=starsOf(g),bonus=st*10;songStars(id,st);prog.gems+=bonus;if(st){goal('song',1);badge('song');played(id)}if(st===3)goal('three',1);keep();
-    result({st,title:st?s.t:g.moving?'Muning won this time':'Almost there',line:g.moving&&!st?`You freed ${g.freed} birds.`:`${g.clean} of ${g.notes.length} notes on the first try.`,gain:g.freed+bonus,again:()=>playSong(id,o),cat:g.moving?(st?'dizzy':'sit'):null})};
-  if(o.race)round({...q,type:'run',moving:true,hearts:3,speed:()=>o.v,hello:'Free each bird before it reaches Muning!',after:done},S.parse(id));
-  else round({...q,type:'song',hello:'Play the tune. The birds wait for you.',after:done},S.parse(id));
+  const s=S.byId[id],h=o.hand||'r',two=h==='b',ps=o.part?partsOf(id):[],cut=cutter(ps[o.part-1]);
+  const q={scene:sceneOf(s),clef:two?'grand':h==='l'?'bass':s.clef||'treble',hands:two,songId:id,letters:letters(id,s.lv<3)};
+  const done=g=>{const st=starsOf(g),bonus=cut?0:st*10;prog.gems+=bonus;
+    if(!cut){songStars(id,st,h);if(st){goal('song',1);badge('song');if(h!=='l')played(id);if(two)duet()}if(st===3)goal('three',1)}keep();
+    const more=cut&&st&&o.part<ps.length;
+    result({st,title:st?(cut?`Part ${o.part} of ${ps.length}`:s.t):g.moving?'Muning won this time':'Almost there',line:g.moving&&!st?`You freed ${g.freed} birds.`:`${g.clean} of ${g.notes.length} notes on the first try.${pairLine(g)}`,gain:g.freed+bonus,next:more?()=>playSong(id,{...o,part:o.part+1}):null,nextText:'Next part',again:()=>playSong(id,o),cat:g.moving?(st?'dizzy':'sit'):null})};
+  const list=forHand(id,h,false,cut),name=two?'Both hands. The birds wait for you.':h==='l'?'Left hand. The birds wait for you.':'Play the tune. The birds wait for you.';
+  if(o.race)round({...q,type:'run',moving:true,hearts:3,back:25,speed:()=>o.v,hello:'Free each bird before it reaches Muning!',after:done},list);
+  else round({...q,type:'song',hello:name,after:done},list);
 }
 const sceneOf=s=>({first:'rice',pinoy:'fiesta',folk:'village',classic:'hall',rock:'rooftop',pop:'market',dance:'arcade',jazz:'jazz',latin:'beach',country:'ranch',sea:'harbor',me:'windy'}[s.g]);
 // a song was finished: count its style for the quests and the style badges
@@ -321,32 +376,35 @@ const lose0=Game.prototype.lose;Game.prototype.lose=function(ev){const n=this.no
 const STYLES={rock:['Rock','Rock star','Loud songs by the bird bands.'],pop:['Pop','Pop star','New songs by the bird bands, and hits from 1867 to 1927.'],dance:['Dance & game','Dance machine','For dancing and for game consoles.'],jazz:['Jazz & blues','Jazz cat','Blues, swing and ragtime.'],latin:['Latin & reggae','Hot maracas','Cha-cha, tango, reggae and ska.'],country:['Country & gospel','Carabao rider','Songs of the ranch and the choir.'],sea:['Sea & Celtic','Sea captain','Songs of sailors, Scotland and Ireland.'],folk:['Around the world','World traveller','Songs that people sing in many countries.'],pinoy:['Filipino','Fiesta heart','Songs of the Philippines.'],first:['First songs','Good start','Short songs to begin with.'],classic:['Great composers','Maestro','Mozart, Beethoven, Bizet and others.']};
 const BADGES={first:['note','First bird'],streak:['star','10 in a row'],streak30:['star','30 in a row'],hundred:['nest','100 birds'],thousand:['nest','1,000 birds'],song:['note','First song'],chase:['run','Beat Muning'],sprint:['run','15 in a sprint'],run50:['run','50 nonstop'],run150:['run','150 nonstop'],days3:['check','3 days in a row'],days7:['check','7 days in a row'],
   week:['check','Week quest done'],mine:['note','Songwriter'],
-  ...Object.fromEntries(L.WORLDS.map(w=>['w'+w.key,['house',w.name]])),champ:['star','Quest champion'],...Object.fromEntries(Object.entries(STYLES).map(([k,v])=>['g-'+k,['note',v[1]]]))};
+  ...Object.fromEntries(L.WORLDS.map(w=>['w'+w.key,['house',w.name]])),champ:['star','Quest champion'],duet:['hands','First song with two hands'],pairs:['hands','100 pairs together'],...Object.fromEntries(Object.entries(STYLES).map(([k,v])=>['g-'+k,['note',v[1]]]))};
 let fresh=[];
 function badge(id){if(!BADGES[id]||prog.badges.includes(id))return;prog.badges.push(id);prog.gems+=15;fresh.push(id);if(G&&!G.over)banner('New badge: '+BADGES[id][1])}
 const newBadges=()=>{const f=fresh;fresh=[];return f.length?`<div class="badges">${f.map(k=>`<span class="badge"><i>${ic(BADGES[k][0])}</i>${BADGES[k][1]}</span>`).join('')}</div>`:''};
-const GOALS=[['freed',40,'Free 40 birds',20],['freed',80,'Free 80 birds',35],['level',2,'Finish 2 levels',25],['song',1,'Play a whole song',20],['song',3,'Play 3 songs',35],['streak',12,'Free 12 birds in a row',25],['streak',25,'Free 25 birds in a row',40],['three',1,'Win 3 stars once',30],['three',2,'Win 3 stars twice',45],['nonstop',1,'Try a Nonstop run',20],['nonstop',2,'Do 2 Nonstop runs',30],['sprint',1,'Try a Star Sprint',20],
-  ...[['rock','a rock song'],['pop','a pop song'],['dance','a dance or game song'],['jazz','a jazz or blues song'],['latin','a Latin or reggae song'],['country','a country song'],['sea','a song of the sea'],['folk','a song from another country'],['classic','a piece by a great composer']].map(([k,t])=>['g:'+k,1,'Play '+t,30])];
+const GOALS=[['freed',100,'Free 100 birds',40],['freed',200,'Free 200 birds',70],['level',2,'Finish 2 levels',40],['song',1,'Play a whole song',25],['song',3,'Play 3 songs',50],['streak',20,'Free 20 birds in a row',35],['streak',40,'Free 40 birds in a row',55],['three',1,'Win 3 stars once',35],['three',2,'Win 3 stars twice',60],['nonstop',2,'Do 2 Nonstop runs',35],['nonstop',3,'Do 3 Nonstop runs',50],['sprint',2,'Do 2 Star Sprints',35],['both',1,'Play a song with two hands',50],['both',2,'Play 2 songs with two hands',80],
+  ...[['rock','a rock song'],['pop','a pop song'],['dance','a dance or game song'],['jazz','a jazz or blues song'],['latin','a Latin or reggae song'],['country','a country song'],['sea','a song of the sea'],['folk','a song from another country'],['classic','a piece by a great composer']].map(([k,t])=>['g:'+k,1,'Play '+t,35])];
 // bigger quests that last from Monday to Sunday
-const WEEKLY=[['freed',400,'Free 400 birds',120],['level',8,'Finish 8 levels',120],['song',10,'Play 10 songs',120],['three',6,'Win 3 stars 6 times',140],['style',4,'Play 4 styles of music',140],['day',4,'Play on 4 days',150],['nonstop',5,'Do 5 Nonstop runs',100],['g:rock',4,'Play 4 rock songs',120],['g:pop',4,'Play 4 pop songs',120]];
+const WEEKLY=[['freed',1500,'Free 1,500 birds',250],['level',15,'Finish 15 levels',250],['song',20,'Play 20 songs',250],['three',10,'Win 3 stars 10 times',250],['style',6,'Play 6 styles of music',220],['day',5,'Play on 5 days',250],['nonstop',10,'Do 10 Nonstop runs',220],['both',8,'Play 8 songs with two hands',260],['g:rock',6,'Play 6 rock songs',200],['g:pop',6,'Play 6 pop songs',200]];
+// quests for two hands come once the player knows the bass clef
+const canBoth=()=>Object.keys(prog.hands.b).length>0||Object.keys(prog.stars).some(k=>k.slice(0,3)==='15-');
+const LONGER=2;                                     // raised when the quests change, so that new ones are drawn at once
 const dice=text=>{let r=[...text].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);return ()=>(r=(r*1103515245+12345)>>>0)/4294967296};
 const quest=g=>({k:g[0],need:g[1],t:g[2],win:g[3],now:0});
 function daily(){
-  const d=today();if(prog.daily.day===d)return prog.daily;
+  const d=today();if(prog.daily.day===d&&prog.daily.v===LONGER)return prog.daily;
   const next=dice(d),used=[],list=[],kind=g=>g[0].slice(0,2)==='g:'?'g':g[0];
   // a new player starts with three simple ones
   if(prog.notes<60)for(const i of [0,2,3]){const g=GOALS[i];used.push(kind(g));list.push(quest(g))}
   // one of the three asks for a style of music
   else{const st=GOALS.filter(g=>kind(g)==='g');list.push(quest(st[Math.floor(next()*st.length)]));used.push('g')}
-  while(list.length<3){const g=GOALS[Math.floor(next()*GOALS.length)];if(used.includes(kind(g)))continue;used.push(kind(g));list.push(quest(g))}
-  prog.daily={day:d,list};return prog.daily;
+  while(list.length<3){const g=GOALS[Math.floor(next()*GOALS.length)];if(used.includes(kind(g))||g[0]==='both'&&!canBoth())continue;used.push(kind(g));list.push(quest(g))}
+  prog.daily={day:d,v:LONGER,list};return prog.daily;
 }
 function weekly(){
   const m=new Date();m.setDate(m.getDate()-(m.getDay()+6)%7);const id=m.getFullYear()+'-'+(m.getMonth()+1)+'-'+m.getDate();
-  if(prog.week.id===id)return prog.week;
+  if(prog.week.id===id&&prog.week.v===LONGER)return prog.week;
   const next=dice('week '+id),used=[],list=[];
-  while(list.length<2){const g=WEEKLY[Math.floor(next()*WEEKLY.length)];if(used.includes(g[0]))continue;used.push(g[0]);list.push({...quest(g),seen:[]})}
-  prog.week={id,list};return prog.week;
+  while(list.length<2){const g=WEEKLY[Math.floor(next()*WEEKLY.length)];if(used.includes(g[0])||g[0]==='both'&&!canBoth())continue;used.push(g[0]);list.push({...quest(g),seen:[]})}
+  prog.week={id,v:LONGER,list};return prog.week;
 }
 function goal(k,v,max){
   const d=daily(),w=weekly();
@@ -411,11 +469,13 @@ function drawQuest(){
 function toNext(){const b=document.querySelector('.lv.next');if(b&&furthest()>=0)b.closest('.place').scrollIntoView({block:'center'})}
 function levelSheet(id){
   const l=L.byId[id],w=L.WORLDS[l.world],n=w.levels.indexOf(l)+1,s=l.song&&S.byId[l.song],hist=prog.stars[id]||0;
-  const text={lesson:`New birds: <b>${l.fresh?L.pool(l.fresh).map(name).join(', '):''}</b>. The key lights up the first time.`,quiz:'No letters this time. Read the wires, then press the key.',song:'Play the tune at your own pace. The birds wait for you.',run:'The birds are moving. Free each one before it reaches Muning. You have 3 hearts.',chase:`Muning is hunting. Free all ${l.n} birds. You have 3 hearts.`}[l.k];
-  sheet(`<div class="pics">${l.k==='run'||l.k==='chase'?A.cat('crouch'):''}${A.bird(prog.bird)}</div><p class="note">${w.name}, level ${n} of 8</p><h2 class="big">${esc(l.t)}</h2><p>${text}</p>${s?`<p class="note">${credit(s)}</p>`:''}${hist?`<p class="song" style="border:0;min-height:0;display:block;padding:0"><span class="st">${smallStars(hist)}</span></p>`:''}${s?`<label class="tick"><input type="checkbox" id="lt"${letters(l.song,l.letters)?' checked':''}> Show letters</label>`:''}<div class="btns"><button class="key go wide" id="st">Start</button>${s?`<div class="btns two"><button class="key" id="hr">Listen</button>${s.ch?'<button class="key" id="hb">With the band</button>':''}</div>`:''}<button class="plain" id="cl">Close</button></div>`);easy(true);
+  const plan=s?L.plan(l):[],size=s?plan.reduce((a,p)=>a+forHand(p.song,p.hand||'r',!!p.hand).length,0):l.n,again=plan.filter(p=>/^Verse/.test(p.t)).length+1,enc=plan.find(p=>/^Encore/.test(p.t));
+  const text={lesson:`New birds: <b>${l.fresh?L.pool(l.fresh).map(name).join(', '):''}</b>. The key lights up the first time.`,quiz:'No letters this time. Read the wires, then press the key.',song:'Play the tune at your own pace. The birds wait for you.',run:'The birds are moving. Free each one before it reaches Muning. You have 3 hearts.',chase:`Muning is hunting. Free all ${l.n} birds. You have 3 hearts, and a lost one comes back after a while.`,duet:'First your right hand, then your left hand, then both together.',hands:l.k==='hands'?HANDS[l.p][0]+'</p><p>'+PLACE:''}[l.k];
+  const long=s?`<p class="note">${l.k!=='duet'&&again>1?again+' verses'+(enc?' and an encore':'')+', ':enc?'With an encore, ':''}${size} birds</p>`:l.k==='chase'?'':`<p class="note">${size} birds</p>`;
+  sheet(`<div class="pics">${l.k==='run'||l.k==='chase'?A.cat('crouch'):''}${A.bird(prog.bird)}${l.k==='duet'||l.k==='hands'||l.p?`<span class="lr">${ic('hands')}</span>`:''}</div><p class="note">${w.name}, level ${n} of 8</p><h2 class="big">${esc(l.t)}</h2><p>${text}</p>${s?`<p class="note">${credit(s)}</p>`:''}${long}${hist?`<p class="song" style="border:0;min-height:0;display:block;padding:0"><span class="st">${smallStars(hist)}</span></p>`:''}${s?`<label class="tick"><input type="checkbox" id="lt"${letters(l.song,l.letters)?' checked':''}> Show letters</label>`:''}<div class="btns"><button class="key go wide" id="st">Start</button>${s?`<div class="btns two"><button class="key" id="hr">Listen</button>${s.ch&&l.k!=='duet'?'<button class="key" id="hb">With the band</button>':''}</div>`:''}<button class="plain" id="cl">Close</button></div>`);easy(true);
   if(s)$('lt').onchange=()=>keepLetters(l.song,$('lt').checked);
   $('st').onclick=()=>begin(()=>playLevel(id));$('cl').onclick=()=>$('play').hidden?shut():leave();
-  const h=b=>()=>hear(l.song,l.shift,()=>{leave();levelSheet(id)},w.id,l.clef,b);if(s)$('hr').onclick=h(false);if($('hb'))$('hb').onclick=h(true);
+  const h=b=>()=>hear(l.song,()=>{leave();levelSheet(id)},{shift:l.shift,scene:w.id,clef:l.clef,band:b,hand:l.k==='duet'?'b':'r'});if(s)$('hr').onclick=h(false);if($('hb'))$('hb').onclick=h(true);
 }
 
 // ---------------------------------------------------------------- songs: shelves of one style each
@@ -432,21 +492,24 @@ function drawSongs(){
     t.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{shelf=b.dataset.g;draw();document.querySelector('main').scrollTop=0});return;
   }
   const me=shelf==='me',l=inShelf(shelf);if(!me)l.sort((a,b)=>a.lv-b.lv);
-  t.innerHTML=`<div class="shelf"><button id="sb" aria-label="Back to all styles">${ic('back')}</button><span class="art" style="background:${A.TINT[shelf]}">${A.tool(shelf)}</span><h2>${me?'My songs':STYLES[shelf][0]}</h2></div><p class="note">${me?'Put any song you can play here. It stays on this device.':STYLES[shelf][2]}</p>
-  ${me?`<div class="btns two" style="margin-top:16px"><button class="key go" id="m1">Play a song in</button><button class="key" id="m2">Type the notes</button></div>`:''}
-  <div class="group">${l.map(s=>`<button class="song" data-id="${s.id}"><span class="bd">${A.bird(A.BIRDS[(s.lv*2+s.id.length)%A.BIRDS.length].id)}</span><span><b>${esc(s.t)}${marks&&s.nw&&!prog.songs[s.id]?' <em>New</em>':''}</b><small>${me?s.count+' notes':`${esc(s.by)}, ${HARD[s.lv]}`}</small></span><span class="st">${smallStars(prog.songs[s.id]||0)}</span></button>`).join('')||'<p class="note" style="margin-top:22px">Nothing here yet. Tap Play a song in, then play it on your piano, one key at a time.</p>'}</div>`;
+  t.innerHTML=`<div class="shelf"><button id="sb" aria-label="Back to all styles">${ic('back')}</button><span class="art" style="background:${A.TINT[shelf]}">${A.tool(shelf)}</span><h2>${me?'My songs':STYLES[shelf][0]}</h2></div><p class="note">${me?'Put any song you like here. It stays on this device.':STYLES[shelf][2]}</p>
+  ${me?`<div class="btns two" style="margin-top:16px"><button class="key go" id="m1">Play a song in</button><button class="key" id="m2">Type the notes</button></div><button class="key wide" id="m3" style="margin-top:16px">Open a MIDI file</button>`:''}
+  <div class="group">${l.map(s=>`<button class="song" data-id="${s.id}"><span class="bd">${A.bird(A.BIRDS[(s.lv*2+s.id.length)%A.BIRDS.length].id)}</span><span><b>${esc(s.t)}${marks&&s.nw&&!prog.songs[s.id]?' <em>New</em>':''}</b><small>${me?s.count+' notes'+(s.l?' and a left hand':''):`${esc(s.by)}, ${HARD[s.lv]}`}</small></span><span class="st">${smallStars(prog.songs[s.id]||0)}${prog.hands.b[s.id]?`<span class="tw" aria-label="Both hands, ${prog.hands.b[s.id]} of 3 stars">${ic('hands')}${smallStars(prog.hands.b[s.id])}</span>`:''}</span></button>`).join('')||'<p class="note" style="margin-top:22px">Nothing here yet. Tap Play a song in, then play it on your piano, one key at a time. If you have a song as a MIDI file (its name ends in .mid), open it here and it brings both hands.</p>'}</div>`;
   $('sb').onclick=()=>{shelf='';draw()};
-  if(me){$('m1').onclick=()=>begin(writeSong);$('m2').onclick=()=>typeSheet()}
+  if(me){$('m1').onclick=()=>begin(writeSong);$('m2').onclick=()=>typeSheet();$('m3').onclick=pickMidi}
   t.querySelectorAll('.song').forEach(b=>b.onclick=()=>songSheet(b.dataset.id));
 }
-function songSheet(id){
-  const s=S.byId[id];
-  sheet(`<h2 class="big">${esc(s.t)}</h2><p class="note">${credit(s)}</p><label class="tick"><input type="checkbox" id="lt"${letters(id,s.lv<3)?' checked':''}> Show letters</label><div class="btns"><button class="key go wide" id="a1">Play at my own pace</button><button class="key wide" id="a2">Race Muning</button></div><label>Race speed <small id="vv"></small><input type="range" id="v" min="14" max="45" value="${set.race||22}"></label><div class="btns"><div class="btns two"><button class="key" id="a3">Listen</button>${s.ch?'<button class="key" id="a4">With the band</button>':s.me?'<button class="key" id="a5">Change</button>':''}</div><button class="plain" id="cl">Close</button></div>`);easy(true);
+const HAND=[['r','Right hand'],['l','Left hand'],['b','Both hands']];
+function songSheet(id,part){
+  const s=S.byId[id],two=S.left(id).length>0,h=two?set.hand:'r',ps=partsOf(id),k=part>ps.length?0:part||0;
+  sheet(`<h2 class="big">${esc(s.t)}</h2><p class="note">${credit(s)}</p>${two?`<div class="pick hd" id="hd" role="group" aria-label="Which hand">${HAND.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v===h}">${t}<span class="st" aria-label="${shelfOf(v)[id]||0} of 3 stars">${smallStars(shelfOf(v)[id]||0)}</span></button>`).join('')}</div>`:''}${ps.length?`<select id="pt" aria-label="Part of the song" style="width:100%"><option value="0">The whole song</option>${ps.map((p,i)=>`<option value="${i+1}"${i+1===k?' selected':''}>Part ${i+1} of ${ps.length}</option>`).join('')}</select>`:''}<label class="tick"><input type="checkbox" id="lt"${letters(id,s.lv<3)?' checked':''}> Show letters</label><div class="btns"><button class="key go wide" id="a1">Play at my own pace</button><button class="key wide" id="a2">Race Muning</button></div><label>Race speed <small id="vv"></small><input type="range" id="v" min="10" max="45" value="${set.race||22}"></label><div class="btns"><div class="btns two"><button class="key" id="a3">Listen</button>${s.ch&&h==='r'&&!k?'<button class="key" id="a4">With the band</button>':s.me?'<button class="key" id="a5">Change</button>':''}</div><button class="plain" id="cl">Close</button></div>`);easy(true);
   const v=()=>$('v').value/10,sh=()=>$('vv').textContent=v()<1.9?'slow':v()<2.8?'medium':v()<3.7?'fast':'very fast';sh();$('v').oninput=sh;$('v').onchange=()=>{set.race=+$('v').value;save('nt_set',set)};
+  if(two)$('hd').querySelectorAll('button').forEach(b=>b.onclick=()=>{set.hand=b.dataset.v;save('nt_set',set);songSheet(id,k)});
+  if(ps.length)$('pt').onchange=()=>songSheet(id,+$('pt').value);
   $('lt').onchange=()=>keepLetters(id,$('lt').checked);
-  $('a1').onclick=()=>begin(()=>playSong(id,{}));$('a2').onclick=()=>{const q={race:true,v:v()};begin(()=>playSong(id,q))};
-  const h=b=>()=>hear(id,0,()=>{leave();songSheet(id)},sceneOf(s),s.clef||'treble',b);
-  $('a3').onclick=h(false);if($('a4'))$('a4').onclick=h(true);if($('a5'))$('a5').onclick=()=>changeSheet(id);$('cl').onclick=shut;
+  const o={hand:h,part:k};$('a1').onclick=()=>begin(()=>playSong(id,o));$('a2').onclick=()=>{const q={...o,race:true,v:v()};begin(()=>playSong(id,q))};
+  const l=b=>()=>hear(id,()=>{leave();songSheet(id,k)},{scene:sceneOf(s),clef:h==='l'?'bass':s.clef||'treble',band:b,hand:h,cut:cutter(ps[k-1])});
+  $('a3').onclick=l(false);if($('a4'))$('a4').onclick=l(true);if($('a5'))$('a5').onclick=()=>changeSheet(id);$('cl').onclick=shut;
 }
 
 // ---------------------------------------------------------------- my songs: played in once, or typed
@@ -480,42 +543,60 @@ function refit(g){const c=g.keys.length?clefFor(g.keys):'treble';if(c===g.clef)r
 const go2=g=>{tab='songs';shelf=g;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-songs'));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.t==='songs'));draw()};
 function nameSheet(q,done,more){
   const nice=()=>{let k=own.length+1;while(own.some(s=>s.t==='My song '+k))k++;return 'My song '+k};
-  const ns=q.n.split(' ').length;
-  sheet(`<h2 class="big">Name your song</h2><p class="note">${ns} ${ns===1?'note':'notes'}. It is saved on this device only.</p><input type="text" id="sn0" maxlength="40" autocomplete="off" value="${esc(q.t||nice())}" style="width:100%"><div class="btns"><button class="key go wide" id="y">Save</button>${more?'<button class="key wide" id="mo">Go on playing</button>':''}<button class="plain" id="n">Do not save</button></div>`);
+  const ns=S.count(q.n);
+  sheet(`<h2 class="big">Name your song</h2><p class="note">${ns} ${ns===1?'note':'notes'}${q.l?' and a left hand':''}. It is saved on this device only.</p><input type="text" id="sn0" maxlength="40" autocomplete="off" value="${esc(q.t||nice())}" style="width:100%"><div class="btns"><button class="key go wide" id="y">Save</button>${more?'<button class="key wide" id="mo">Go on playing</button>':''}<button class="plain" id="n">Do not save</button></div>`);
   if(more)$('mo').onclick=more;
   $('y').onclick=()=>{
-    const t=$('sn0').value.trim()||nice(),s={id:q.id||'me'+Date.now().toString(36),t,by:'You',lv:2,bar:4,bpm:q.bpm||90,n:q.n};
+    const t=$('sn0').value.trim()||nice(),s={id:q.id||'me'+Date.now().toString(36),t,by:'You',lv:q.lv||2,bar:q.bar||4,bpm:q.bpm||90,n:q.n,...(q.l?{l:q.l}:{})};
     s.count=S.count(s.n);s.clef=clefFor(S.keys(s.n));const i=own.findIndex(x=>x.id===s.id);if(i>=0)own[i]=s;else own.push(s);
     const ok=keepOwn();done();badge('mine');keep();toast(ok?`Saved ${t}.`:'This device blocks storage, so it will not be kept.');songSheet(s.id)};
   $('n').onclick=done;
 }
 // letters with spaces between them: C D E- F/ G5 Bb. Do Re Mi works too.
 const DO={do:'C',re:'D',mi:'E',fa:'F',so:'G',sol:'G',la:'A',ti:'B',si:'B'};
-function readNotes(text){
-  const out=[];let last=60;
+function readNotes(text,home=60){
+  const out=[];let last=home;
   for(const w0 of text.replace(/[\u2013\u2014]/g,'-').split(/[\s,|]+/)){
     if(!w0)continue;let w=w0;const so=/^(sol|do|re|mi|fa|so|la|ti|si)(?![a-z])/i.exec(w);if(so)w=DO[so[1].toLowerCase()]+w.slice(so[1].length);
-    const m=/^([A-Ga-g]|[Rr](?=$|[-\/:]))([#b\u266f\u266d]?)(\d?)(-*|\/|:\d*\.?\d+)$/.exec(w);if(!m)return {bad:w0};
-    const len=m[4]===''?1:m[4]==='/'?.5:m[4][0]===':'?+m[4].slice(1):1+m[4].length;if(!(len>0&&len<=8))return {bad:w0};
-    const d=len===1?'':':'+len;if(/r/i.test(m[1])){out.push('R'+d);continue}
+    const m=/^([A-Ga-g]|[Rr](?=$|[-\/:]))([#b\u266f\u266d]?)(\d?)(-*|\/|:\d*\.?\d+(?:\/\d+)?)$/.exec(w);if(!m)return {bad:w0};
+    const len=m[4]===''?1:m[4]==='/'?.5:m[4][0]===':'?m[4].slice(1).split('/').reduce((a,b)=>a/b):1+m[4].length;if(!(len>0&&len<=(/r/i.test(m[1])?64:8)))return {bad:w0};
+    const d=len===1?'':':'+(/^:.*\//.test(m[4])?m[4].slice(1):len);if(/r/i.test(m[1])){out.push('R'+d);continue}
     const semi={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1].toUpperCase()]+(/[#\u266f]/.test(m[2])?1:/[b\u266d]/.test(m[2])?-1:0);
-    let k;if(m[3])k=semi+12*(+m[3]+1);else{k=semi+60;while(k-last>6)k-=12;while(last-k>6)k+=12;if(!out.length)k=semi+60}
+    let k;if(m[3])k=semi+12*(+m[3]+1);else{k=semi+home;while(k-last>6)k-=12;while(last-k>6)k+=12;if(!out.length)k=semi+home}
     if(k<36||k>96)return {bad:w0};last=k;out.push(spell(k)+d);
   }
   return {n:out.join(' '),count:out.filter(x=>x[0]!=='R').length};
 }
 function typeSheet(id){
-  const s=id&&S.byId[id];
-  sheet(`<h2 class="big">${s?'Change the notes':'Type the notes'}</h2><p class="note">Put a space after each note, like this: <b>E D C D E E E-</b><br>A dash makes a note longer, a slash makes it shorter: <b>G- E/</b><br>For the next C up, write <b>C5</b>. Sharps and flats: <b>F# Bb</b>. Do Re Mi works too.</p><textarea id="tx" rows="6" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Notes">${s?esc(s.n):''}</textarea><p class="note" id="tn"></p><div class="btns"><button class="key go wide" id="y">Next</button><button class="plain" id="n">Close</button></div>`);
-  const look=()=>{const r=readNotes($('tx').value);$('tn').textContent=r.bad?`I cannot read "${r.bad.slice(0,12)}".`:r.count?`${r.count} ${r.count===1?'note':'notes'}`:'';return r};
-  $('tx').oninput=look;look();$('n').onclick=shut;
-  $('y').onclick=()=>{const r=look();if(r.bad||!r.count){if(!r.bad)$('tn').textContent='Type a few notes first.';return}if(r.count>400){$('tn').textContent='That is more than 400 notes. Please make it shorter.';return}nameSheet({id,t:s&&s.t,bpm:s&&s.bpm,n:r.n},()=>{shut();go2('me')})};
+  const s=id&&S.byId[id],box=(i,rows,t)=>`<textarea id="${i}" rows="${rows}" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="${i==='tx'?'Notes of the right hand':'Notes of the left hand'}">${t?esc(t):''}</textarea>`;
+  sheet(`<h2 class="big">${s?'Change the notes':'Type the notes'}</h2><p class="note">Put a space after each note, like this: <b>E D C D E E E-</b><br>A dash makes a note longer, a slash makes it shorter: <b>G- E/</b><br>For the next C up, write <b>C5</b>. Sharps and flats: <b>F# Bb</b>. A rest is <b>R</b>. Do Re Mi works too.</p>${box('tx',4,s&&s.n)}<p class="note">Left hand, if you want one. It starts at the C below middle C: <b>C--- G---</b></p>${box('tl',2,s&&s.l)}<p class="note" id="tn"></p><div class="btns"><button class="key go wide" id="y">Next</button><button class="plain" id="n">Close</button></div>`);
+  const look=()=>{const r=readNotes($('tx').value),l=readNotes($('tl').value,48),bad=r.bad||l.bad;$('tn').textContent=bad?`I cannot read "${bad.slice(0,12)}".`:r.count?`${r.count} ${r.count===1?'note':'notes'}${l.count?', left hand '+l.count:''}`:'';return {...r,bad,l:l.count?l.n:''}};
+  $('tx').oninput=$('tl').oninput=look;look();$('n').onclick=shut;
+  $('y').onclick=()=>{const r=look();if(r.bad||!r.count){if(!r.bad)$('tn').textContent='Type a few notes first.';return}if(r.count>800){$('tn').textContent='That is more than 800 notes. Please make it shorter.';return}nameSheet({...(s||{}),id,n:r.n,l:r.l},()=>{shut();go2('me')})};
+}
+// ---- a MIDI file from this device: choose which part each hand plays
+function pickMidi(){
+  const i=document.createElement('input');i.type='file';if(!window.NoteApp)i.accept='.mid,.midi,.kar,audio/midi,audio/x-midi';
+  i.onchange=async()=>{
+    const f=i.files&&i.files[0];if(!f)return;let r=null;
+    try{if(f.size<3e6)r=Midi.read(new Uint8Array(await f.arrayBuffer()))}catch(e){}
+    if(!r||!r.parts.length){sheet(`<h2 class="big">${r?'No tune in this file':'This is not a MIDI file'}</h2><p>${r?'The file has no notes the game can use. Try another one.':'The game can open files whose name ends in .mid or .midi. Sound files such as MP3 do not say which keys are played, so they cannot be used.'}</p><div class="btns"><button class="key go wide" id="y">Choose another file</button><button class="plain" id="n">Close</button></div>`);easy(true);$('y').onclick=()=>{shut();pickMidi()};$('n').onclick=shut;return}
+    const g=Midi.guess(r);midiSheet(r,f.name.replace(/\.\w{2,4}$/,'').replace(/[_\s]+/g,' ').trim().slice(0,40),g[0],g[1]);
+  };
+  i.click();
+}
+function midiSheet(f,title,right,left){
+  const opts=k=>f.parts.map((p,i)=>`<option value="${i}"${i===k?' selected':''}>${esc(p.name)} (${p.avg>=60?'high':'low'}, ${p.notes.length} notes)</option>`).join(''),q=Midi.song(f,right,left),n=S.count(q.n),l=q.l?S.count(q.l):0;
+  sheet(`<h2 class="big">What does each hand play?</h2><p class="note">${f.parts.length===1?'This file has one part. The notes above middle C can go to the right hand and the others to the left.':`This file has ${f.parts.length} parts. Tap Listen to hear if the choice is right.`}</p><label>Right hand<select id="mr" style="width:100%">${opts(right)}</select></label><label>Left hand<select id="ml" style="width:100%"><option value="-1">Nothing</option>${opts(left)}</select></label><p class="note">${n} notes for the right hand${l?`, ${l} for the left`:''}. Where a hand has a chord, it plays one key of it.${q.cut?' The song is long, so only the first 800 notes are used.':''}</p><div class="btns"><button class="key go wide" id="y">Next</button><button class="key wide" id="ls">Listen</button><button class="plain" id="n">Close</button></div>`);
+  const again=()=>midiSheet(f,title,+$('mr').value,+$('ml').value);$('mr').onchange=$('ml').onchange=again;$('n').onclick=shut;
+  $('y').onclick=()=>nameSheet({t:title,lv:3,bpm:q.bpm,bar:q.bar,n:q.n,l:q.l},()=>{shut();go2('me')});
+  $('ls').onclick=()=>{S.mine([...own,{id:'mepreview',t:title,by:'You',lv:3,bar:q.bar,bpm:q.bpm,n:q.n,l:q.l}]);hear('mepreview',()=>{leave();S.mine(own);midiSheet(f,title,right,left)},{scene:'windy',clef:clefFor(S.keys(q.n)),hand:q.l?'b':'r'})};
 }
 function changeSheet(id){
   const s=S.byId[id];
   sheet(`<h2 class="big">${esc(s.t)}</h2><div class="btns"><button class="key wide" id="e1">Change the notes or the name</button><button class="key wide" id="e2">Delete this song</button><button class="plain" id="n">Close</button></div>`);easy(true);
   $('e1').onclick=()=>typeSheet(id);$('n').onclick=()=>songSheet(id);
-  $('e2').onclick=()=>ask(`Delete ${esc(s.t)}?`,'Delete',()=>{own=own.filter(x=>x.id!==id);delete prog.songs[id];delete ltr[id];save('nt_ltr',ltr);keepOwn();keep();draw()});
+  $('e2').onclick=()=>ask(`Delete ${esc(s.t)}?`,'Delete',()=>{own=own.filter(x=>x.id!==id);delete prog.songs[id];delete prog.hands.l[id];delete prog.hands.b[id];delete ltr[id];save('nt_ltr',ltr);keepOwn();keep();draw()});
 }
 
 // ---------------------------------------------------------------- nonstop
@@ -603,6 +684,7 @@ function restore(text){
   if(d.prog&&typeof d.prog==='object'){
     const p=upgrade(d.prog),q=upgrade({});
     for(const k in p.stars)if(/^\d{1,2}-\d$/.test(k)&&num(p.stars[k],1,3))q.stars[k]=Math.floor(p.stars[k]);for(const s of S.list)if(num(p.songs[s.id],1,3))q.songs[s.id]=Math.floor(p.songs[s.id]);
+    for(const h of ['l','b'])for(const s of S.list){const v=p.hands&&p.hands[h]&&p.hands[h][s.id];if(num(v,1,3))q.hands[h][s.id]=Math.floor(v)}q.pairs=num(p.pairs,0,1e8)?Math.floor(p.pairs):0;
     q.gems=num(p.gems,0,1e7)?Math.floor(p.gems):0;q.notes=num(p.notes,0,1e8)?Math.floor(p.notes):0;q.badges=(p.badges||[]).filter(b=>BADGES[b]);q.birds=[...new Set(['maya',...(p.birds||[]).filter(b=>A.birdById[b])])];q.bird=q.birds.includes(p.bird)?p.bird:'maya';
     if(p.days&&num(p.days.count,0,1e5)&&/^\d{4}-\d\d-\d\d$/.test(p.days.last))q.days={last:p.days.last,count:p.days.count};prog=q;keep();
   }
@@ -610,9 +692,10 @@ function restore(text){
   if(d.stats&&typeof d.stats==='object'){const o={};for(const [k,s] of Object.entries(d.stats))if(num(+k,21,108)&&s&&num(s.r,0,1e7)&&num(s.w,0,1e7))o[k]={r:s.r,w:s.w};stats=o;save('nt_stats',stats)}
   if(d.set&&typeof d.set==='object'){for(const k of ['any','unlock','solfa'])if(typeof d.set[k]==='boolean')set[k]=d.set[k];if(num(d.set.sens,1,100))set.sens=d.set.sens;save('nt_set',set)}
   if(Array.isArray(d.own)){
-    const good=s=>s&&/^me\w{1,20}$/.test(s.id)&&typeof s.t==='string'&&typeof s.n==='string'&&s.n.length<6000&&s.n.split(' ').every(w=>/^([A-G][#b]?\d|R)(:\d*\.?\d+)?$/.test(w))&&num(s.bpm,30,220);
-    for(const s of d.own.filter(good).slice(0,200)){const n=S.count(s.n);if(!n||own.some(x=>x.id===s.id))continue;own.push({id:s.id,t:s.t.slice(0,40),by:'You',lv:2,bar:4,bpm:s.bpm,n:s.n,count:n,clef:clefFor(S.keys(s.n))})}
-    keepOwn();for(const s of own)if(d.prog&&d.prog.songs&&num(d.prog.songs[s.id],1,3))prog.songs[s.id]=Math.floor(d.prog.songs[s.id]);keep();
+    const notes=t=>typeof t==='string'&&t.length<12000&&t.split(' ').every(w=>/^([A-G][#b]?\d|R)(:\d*\.?\d+(\/\d+)?)?$/.test(w)),good=s=>s&&/^me\w{1,20}$/.test(s.id)&&typeof s.t==='string'&&notes(s.n)&&(!s.l||notes(s.l))&&num(s.bpm,30,220);
+    for(const s of d.own.filter(good).slice(0,200)){const n=S.count(s.n);if(!n||own.some(x=>x.id===s.id))continue;own.push({id:s.id,t:s.t.slice(0,40),by:'You',lv:num(s.lv,1,5)?Math.floor(s.lv):2,bar:num(s.bar,1,8)?s.bar:4,bpm:s.bpm,n:s.n,...(s.l?{l:s.l}:{}),count:n,clef:clefFor(S.keys(s.n))})}
+    keepOwn();for(const s of own)if(d.prog&&d.prog.songs&&num(d.prog.songs[s.id],1,3))prog.songs[s.id]=Math.floor(d.prog.songs[s.id]);
+    for(const s of own)for(const h of ['l','b']){const v=d.prog&&d.prog.hands&&d.prog.hands[h]&&d.prog.hands[h][s.id];if(num(v,1,3))prog.hands[h][s.id]=Math.floor(v)}keep();
   }
   if(d.ltr&&typeof d.ltr==='object'){for(const k in d.ltr)if(/^\w{1,24}$/.test(k)&&typeof d.ltr[k]==='boolean')ltr[k]=d.ltr[k];save('nt_ltr',ltr)}
   if(typeof d.player==='string')save('nt_player',d.player.slice(0,14));

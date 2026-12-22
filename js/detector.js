@@ -188,7 +188,8 @@ class NoteEar{
     return t-h.t<.35?.4*log(h.peak/Math.max(h.base,.004),1,300)+2.6*log(h.rise,1,8):-1;
   }
   // wants: keys of this moment that were not heard yet, got: the ones already heard, prev: keys pressed
-  // just before that may still ring. Returns a list of {note,f,t}; a wrong key comes with wrong:true.
+  // just before that may still ring. Returns a list of {note,f,t}; a wrong key comes with wrong:true
+  // and the key it was pressed instead of.
   hands(x,t,wants,got,prev,gate=.006){
     const N=x.length;let e=1e-12;for(let i=N-1536;i<N;i++)e+=x[i]*x[i];const lvl=this.level=Math.sqrt(e/1536);this.t=t;
     if(!this.seen||this.t0===undefined)this.newStep();if(this.t0===null)this.t0=t;
@@ -214,7 +215,12 @@ class NoteEar{
       // 2. The key hides inside a note that still rings, or it was pressed again. Then the sound at its
       //    own overtones jumps up, together with a clear blow, while everything else stays as it was.
       const U=this.rest(x,g.concat(this.many(F[i])))*e,A=Math.max(0,this.rest(x,g)*e-U),h=this.past2[w]=(this.past2[w]||[]).filter(v=>t-v[0]<.12),was=h.filter(v=>t-v[0]>.04&&t-v[0]<.1);
-      if(was.length&&force>=0){const lo=was.reduce((a,v)=>v[1]<a[1]?v:a),d=A-lo[1];if(A>1.9*lo[1]&&d>.1*e&&U-lo[2]<.5*d&&force+4.4*Math.min(1.2,A/e)>4)this.leap[w]=[t,lo[1]]}
+      if(was.length&&force>=0){
+        const lo=was.reduce((a,v)=>v[1]<a[1]?v:a),d=A-lo[1],dU=U-lo[2];
+        if(A>1.9*lo[1]&&d>.1*e&&dU<.5*d&&force+4.4*Math.min(1.2,A/e)>4)this.leap[w]=[t,lo[1]];
+        // a clear blow, and nothing is left over that another key could have made
+        else if(force>2.2&&A>1.1*lo[1]&&A>.45*e&&d>.1*e&&dU<.1*e&&r0<.05)this.leap[w]=[t,.73*lo[1]];
+      }
       const q=this.leap[w],jump=!!q&&t-q[0]<.1&&A>1.5*q[1]&&r0<.3;h.push([t,A,U]);
       // 3. An octave or a twelfth above another key of this moment: it can't be told apart, so believe it.
       const under=force>=0&&r0<.15&&all.some((m,k)=>k!==i&&HIDES.includes(w-m)&&(got.includes(m)||this.seen[m]>=1));
@@ -229,7 +235,7 @@ class NoteEar{
         }
       }
       if(sure&&!old.includes(alt)&&this.since!==undefined&&t-this.since>.09&&force>=0){
-        const k=this.odd&&this.odd.n===alt?this.odd.k+1:1;this.odd={n:alt,k};if(k===8)out.push({note:alt,f:this.freq(alt),t,wrong:true})}
+        const k=this.odd&&this.odd.n===alt?this.odd.k+1:1;this.odd={n:alt,k};if(k===8)out.push({note:alt,f:this.freq(alt),t,wrong:true,want:w})}
       this.seen[w]=ok?(this.seen[w]||0)+1:Math.max(0,(this.seen[w]||0)-1);
       if(this.seen[w]>=3){
         out.push({note:w,f:F[i],t});

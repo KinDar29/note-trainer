@@ -23,6 +23,7 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
 label.tick{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
 label.tick input{width:24px;height:24px;accent-color:var(--ink)}
 input[type=range]{width:100%;height:32px;accent-color:var(--ink)}
+label>select{margin-top:4px}
 select,input[type=text],textarea{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:10px 12px;min-height:46px;max-width:100%}
 textarea{width:100%;font:500 13px/1.4 monospace;user-select:text;-webkit-user-select:text}
 
@@ -112,6 +113,11 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolli
 .pick.two{grid-template-columns:1fr 1fr}
 .pick button{min-height:48px;font-weight:800;border-left:2px solid var(--ink)}.pick button:first-child{border-left:0}
 .pick button[aria-pressed=true]{background:var(--ink);color:#fff}
+/* right, left or both hands */
+.pick.hd button{min-height:58px;padding:7px 2px 5px;font-size:16px;line-height:1.1;display:grid;place-items:center;gap:3px}
+.pick.hd .st{font-size:13px;color:#c3cede}.pick.hd .st .on{color:#e59a00}.pick.hd [aria-pressed=true] .st{color:#5b6c92}.pick.hd [aria-pressed=true] .st .on{color:var(--mango)}
+.song .st{text-align:right}.song .tw{display:flex;align-items:center;justify-content:flex-end;font-size:14px}.song .tw>.ic{color:var(--soft);font-size:16px;margin-right:3px}
+.lr{align-self:center;font-size:58px;line-height:1;color:var(--ink)}
 .board{list-style:none;margin:6px 0 0;padding:0}.board li{display:flex;justify-content:space-between;gap:12px;padding:7px 2px 5px;border-bottom:2px solid var(--wire)}
 
 /* nest */

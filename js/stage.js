@@ -4,7 +4,7 @@
 const Songs=root.Songs,Art=root.Art,Glyphs=root.Glyphs,judge=root.Judge;
 const INK=Art.INK, LETTERS='CDEFGAB';
 const COLOR=['#e0343f','#e86f12','#b98a00','#2f9a49','#0c8d9d','#2b67d9','#8548cf'];
-const PLAIN='#24365f';
+const PLAIN='#24365f', HAND={r:'255,190,40',l:'60,165,245'};   // the glow of the right hand and of the left hand
 const GAP=d=>d<=.25?2.9:d<=.5?3.3:d<=.75?3.8:d<=1?4:d<=1.5?4.6:d<=2?5.2:d<=3?6:6.8;
 const third=d=>Math.abs(d*3-Math.round(d*3))<.02&&Math.abs(d*4-Math.round(d*4))>.02;     // one note of a triplet
 const GATE=5.4;                       // where Muning waits, in wire gaps from the left
@@ -42,7 +42,8 @@ class Stage{
     const free=H-(span+up+down)*S;
     if(grand){this.yT=free*.5+(up+1)*S+4*S;this.yB=this.yT+5.4*S+4*S}
     else{this.yT=this.yB=free*.5+up*S+(hi-(g&&g.clef==='bass'?18:30))/2*S}
-    this.yLow=grand?this.yB+1.2*S:this.yT+Math.max(0,((g&&g.clef==='bass'?18:30)-lo)/2)*S;
+    // where the letters go: one row under the lowest bird of each staff
+    this.yLow=this.yT+Math.max(0,((g&&g.clef==='bass'?18:30)-lo)/2)*S;
     // the still part of the scenery is painted once
     const mk=()=>{const k=document.createElement('canvas');k.width=this.cv.width;k.height=this.cv.height;return k};
     const cover=(k,im,y)=>{const x=k.getContext('2d'),q=Math.max(k.width/1200,k.height/700);x.drawImage(im,(k.width-1200*q)/2,y==='top'?0:k.height-700*q,1200*q,700*q)};
@@ -53,6 +54,8 @@ class Stage{
     this.nearCv.getContext('2d').drawImage(this.im.near,-1,this.cv.height-700*q,this.nearCv.width+2,700*q);
     if(this.im.top){const h=Math.min(this.cv.height*.24,190*q),k=h/190;this.topCv=document.createElement('canvas');this.topCv.width=Math.round(1200*k);this.topCv.height=Math.round(h);this.topCv.getContext('2d').drawImage(this.im.top,-1,0,this.topCv.width+2,700*k)}else this.topCv=null;
   }
+  // with two staves each has its own row of letters
+  row(n){if(!this.game||this.game.clef!=='grand')return this.yLow;const b=n.clef==='bass';return b?this.yB+1.2*this.S:this.yT+(this.game.low||0)*this.S}
   y(n){const b=n.clef==='bass';return (b?this.yB:this.yT)-(n.step-(b?18:30))/2*this.S}
   glyph(name,x,y,k,color){const c=this.c,u=this.S/250*(k||1);c.save();c.translate(x,y);c.scale(u,-u);c.fillStyle=color||INK;c.fill(path(name));c.restore()}
 
@@ -65,7 +68,7 @@ class Stage{
     c.strokeStyle=INK;c.lineWidth=Math.max(1.3,S*.11);
     for(let s=(b?18:30)-2;s>=n.step;s-=2){const ly=base-(s-(b?18:30))/2*S;c.beginPath();c.moveTo(x-1.25*S,ly);c.lineTo(x+1.25*S,ly);c.stroke()}
     for(let s=(b?26:38)+2;s<=n.step;s+=2){const ly=base-(s-(b?18:30))/2*S;c.beginPath();c.moveTo(x-1.25*S,ly);c.lineTo(x+1.25*S,ly);c.stroke()}
-    if(o.halo){const r=S*(1.75+.12*Math.sin(o.time*4.5)),g=c.createRadialGradient(x,y,S*.5,x,y,r);g.addColorStop(0,'rgba(255,190,40,.95)');g.addColorStop(.62,'rgba(255,197,49,.5)');g.addColorStop(1,'rgba(255,197,49,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+    if(o.halo){const r=S*(1.75+.12*Math.sin(o.time*4.5)),g=c.createRadialGradient(x,y,S*.5,x,y,r),q=HAND[o.halo];g.addColorStop(0,`rgba(${q},.95)`);g.addColorStop(.62,`rgba(${q},.5)`);g.addColorStop(1,`rgba(${q},0)`);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
     const sx=x+(up?.62:-.62)*S,midY=base-2*S,end=n.dur<4?(up?Math.min(y-3.3*S,Math.abs(n.step-mid)>7?midY:1e9):Math.max(y+3.3*S,Math.abs(n.step-mid)>7?midY:-1e9)):y;
     if(n.dur<4){
       c.strokeStyle=col;c.lineWidth=Math.max(1.6,S*.14);c.beginPath();c.moveTo(sx,y+(up?-.12:.12)*S);c.lineTo(sx,end);c.stroke();
@@ -90,7 +93,7 @@ class Stage{
     c.fillStyle=INK;if(o.blink){c.fillRect(dir*.32*S-.17*S,-.2*S,.34*S,.07*S)}else{c.beginPath();c.arc(dir*.36*S,-.17*S,.105*S,0,7);c.fill()}
     c.restore();
     if(o.letter){
-      const ly=Math.min(this.H-S*.95,Math.max(this.yLow,y)+(o.big?2.05:1.95)*S),r=(o.big?.98:.8)*S,text=o.letter;
+      const ly=Math.min(this.H-S*.95,Math.max(this.row(n),y)+(o.big?2.05:1.95)*S),r=(o.big?.98:.8)*S,text=o.letter;
       c.font=`700 ${(o.big?1.35:1.08)*S*(text.length>2?.78:1)}px Grandstander, sans-serif`;c.textAlign='center';c.textBaseline='middle';
       const w=Math.max(r,c.measureText(text).width/2+.35*S);
       c.fillStyle=o.color;c.beginPath();c.ellipse(x,ly,w,r,0,0,7);c.fill();c.fillStyle='#fff';c.fillText(text,x,ly+.1*S);
@@ -129,17 +132,23 @@ class Stage{
     for(const [yb,clef] of staves){
       c.strokeStyle=INK;c.lineWidth=Math.max(1.3,S*.11);
       for(let i=0;i<5;i++){c.beginPath();c.moveTo(.35*S,yb-i*S);c.lineTo(W,yb-i*S);c.stroke()}
-      if(clef==='bass')this.glyph('fClef',.95*S,yb-3*S);else this.glyph('gClef',.95*S,yb-1*S);
+      const cx=(g.hands?1.5:.95)*S;if(clef==='bass')this.glyph('fClef',cx,yb-3*S);else this.glyph('gClef',cx,yb-1*S);
     }
     c.fillStyle='#7d5530';c.fillRect(0,y0-1.1*S,.42*S,y1-y0+2.2*S);
     c.fillStyle='#e9eef6';for(const [yb] of staves)for(let i=0;i<5;i++){c.beginPath();c.arc(.42*S,yb-i*S,.2*S,0,7);c.fill()}
+    if(g.hands)for(const [yb,clef] of staves){
+      const l=clef==='bass',x=.8*S,y=yb-2*S,r=.68*S;c.fillStyle=`rgb(${HAND[l?'l':'r']})`;c.strokeStyle=INK;c.lineWidth=Math.max(1.4,S*.1);c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
+      c.fillStyle=INK;c.font=`800 ${.95*S}px Grandstander, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(l?'L':'R',x,y+.07*S);
+    }
     // birds
     const n=g.notes,i=g.i,shake=time-g.shakeT<.35?Math.sin((time-g.shakeT)*70)*S*.22*(1-(time-g.shakeT)/.35):0;
-    for(let k=Math.min(n.length-1,i+18);k>=i;k--){
-      let x=X(n[k].x);if(x>W+3*S||g.write&&x<4.6*S)continue;const next=k===(g.write?n.length-1:i)&&!g.over;
+    for(let k=Math.min(n.length-1,i+(g.hands?32:18));k>=i;k--){
+      let x=X(n[k].x);if(x>W+3*S||g.write&&x<4.6*S)continue;const next=!g.over&&(g.hands?n[k].mo===n[i].mo:k===(g.write?n.length-1:i));
+      // a thin rope joins two birds that belong to the same moment
+      if(g.hands&&k>i&&n[k-1].mo===n[k].mo){const q=next&&g.moving?Math.max(x,(GATE-.1)*S):x;c.strokeStyle='rgba(27,42,73,.3)';c.lineWidth=Math.max(1.5,S*.16);c.setLineDash([S*.32,S*.26]);c.beginPath();c.moveTo(q,this.y(n[k]));c.lineTo(q,this.y(n[k-1]));c.stroke();c.setLineDash([])}
       if(next&&g.moving)x=Math.max(x,(GATE-.1)*S);
       const help=g.help(k);
-      this.bird(n[k],x+(next?shake:0),{color:help.color?COLOR[((n[k].step%7)+7)%7]:PLAIN,halo:next,time,letter:help.letter?g.name(n[k]):null,big:next,blink:(time*.9+k*.37)%3.1<.12});
+      this.bird(n[k],x+(next?shake:0),{color:help.color?COLOR[((n[k].step%7)+7)%7]:PLAIN,halo:next?n[k].hand||'r':null,time,letter:help.letter?g.name(n[k]):null,big:next,blink:(time*.9+k*.37)%3.1<.12});
     }
     if(g.ghost&&time-g.ghost.t<1.5){c.globalAlpha=.5*Math.min(1,(1.5-(time-g.ghost.t))*2);this.bird(g.ghost.n,X(n[i]?n[i].x:g.cam+8)-2.7*S,{color:'#7c879e',time,letter:g.name(g.ghost.n)});c.globalAlpha=1}
     // Muning sits on the top wire, just past the clef
@@ -161,13 +170,22 @@ class Game{
     Object.assign(this,{type:'song',clef:'treble',moving:false,hearts:0,letters:false,colors:false,seconds:0,name:n=>letter(n)},o);
     this.stage=stage;this.ui=ui;this.notes=[];this.keys=[];this.i=0;this.cam=-1e9;this.end=0;this.left=this.hearts;
     this.freed=0;this.clean=0;this.streak=0;this.best=0;this.tries={};this.t=0;this.last=null;this.forgiven=-9;
+    this.lost=0;this.mos=0;this.pairs=0;this.together=0;this.first=null;this.odd=[];this.low=0;
     this.shakeT=-9;this.ghost=null;this.over=false;this.won=false;this.paused=true;this.hold=0;this.late=0;this.quiet=0;this.titles=[];
   }
   add(list,title){
     let x=this.notes.length?this.end+(title?5.5:0):0;
     if(title)this.titles.push({at:this.notes.length,title});
-    list.forEach((n,k)=>{if(n.acc||n.nat)x+=.8;const clef=n.clef||(this.clef==='grand'?(n.m<60?'bass':'treble'):this.clef);this.notes.push({...n,clef,x});this.keys.push(n.m);x+=GAP(n.dur)});
+    // two hands: birds of one moment sit above each other
+    if(this.hands){
+      list.forEach((n,k)=>{
+        if((!k||list[k-1].mo!==n.mo)&&list.slice(k,k+2).some(q=>q.mo===n.mo&&(q.acc||q.nat)))x+=.8;
+        this.notes.push({...n,mo:this.mos+n.mo,x});this.keys.push(n.m);if(n.gap)x+=GAP(n.gap);else this.pairs++;
+      });
+      if(list.length)this.mos+=list[list.length-1].mo+1;
+    }else list.forEach((n,k)=>{if(n.acc||n.nat)x+=.8;const clef=n.clef||(this.clef==='grand'?(n.m<60?'bass':'treble'):this.clef);this.notes.push({...n,clef,x});this.keys.push(n.m);x+=GAP(n.dur)});
     this.end=x;
+    if(this.clef==='grand')for(const n of this.notes)if(n.clef!=='bass')this.low=Math.max(this.low,Math.min(2,(30-n.step)/2));
     if(this.cam<-1e8&&this.notes.length)this.cam=this.moving?this.notes[0].x-this.lead()-6:this.notes[0].x-this.anchor()-7;
   }
   units(){return this.stage.W?this.stage.W/this.stage.S:22}
@@ -193,13 +211,38 @@ class Game{
       if(this.i>=n.length)return;
       this.cam+=(n[this.i].x-this.anchor()-this.cam)*(1-Math.exp(-dt*6));return;
     }
-    if(!this.moving){this.cam+=(x-this.anchor()-this.cam)*(1-Math.exp(-dt*7));this.quiet+=dt;if(this.quiet>9){this.quiet=0;this.ui.stuck(n[this.i])}return}
+    if(!this.moving){
+      this.cam+=(x-this.anchor()-this.cam)*(1-Math.exp(-dt*7));this.quiet+=dt;
+      // one of two keys was heard: say which hand is missing
+      if(this.hands&&this.first&&this.first.mo===n[this.i].mo&&this.half>=0){this.half+=dt;if(this.half>1.3){this.half=-1;this.ui.half(n[this.i])}}
+      if(this.quiet>9){this.quiet=0;this.ui.stuck(n[this.i])}return}
     if(this.hold>0){this.hold-=dt;return}
     this.cam+=this.speed(this)*dt;
     // a quick player never waits for the next bird
     const far=x-this.cam-this.lead();if(far>0)this.cam+=far*(1-Math.exp(-dt*2.6));
     if(x-this.cam<GATE){this.late+=dt;if(this.late>.3)this.lose(null)}else this.late=0;
     this.ui.speed(this.speed(this)/this.speed({t:0,i:0,notes:n}));
+  }
+  // two hands: the keys of this moment that are still missing, the ones already heard, and what may ring on
+  wants(){
+    if(this.over||this.paused||this.i>=this.notes.length)return null;
+    const n=this.notes,i=this.i,mo=n[i].mo,want=[],got=[],l=[],r=[];
+    for(let k=i;k<n.length&&n[k].mo===mo;k++)want.push(n[k].m);
+    let k=i-1;for(;k>=0&&n[k].mo===mo;k--)got.push(n[k].m);
+    for(;k>=0&&k>i-14&&(l.length<1||r.length<2);k--)if(n[k].hand==='l'){if(!l.length)l.push(n[k].m)}else if(r.length<2)r.unshift(n[k].m);
+    return {mo,want,got,prev:l.concat(r,this.odd)};
+  }
+  // two hands: one of the wanted keys was heard, or a wrong one
+  hand(ev){
+    if(this.over||this.paused||this.listen||this.i>=this.notes.length)return null;
+    this.quiet=0;const n=this.notes,i=this.i,mo=n[i].mo,m=ev.wrong?ev.want:ev.note;
+    // the birds of a moment may leave in any order: the one meant now comes first
+    let j=i;while(j<n.length&&n[j].mo===mo&&n[j].m!==m)j++;if(j>=n.length||n[j].mo!==mo)return null;
+    if(j!==i){for(const a of [n,this.keys]){const q=a[i];a[i]=a[j];a[j]=q}const q=this.tries[i];this.tries[i]=this.tries[j];this.tries[j]=q}
+    if(ev.wrong){this.odd=[ev.note];this.lose(ev);return 'wrong'}
+    const f=this.first,two=f&&f.mo===mo;this.first={mo,t:ev.t,n:n[i]};this.odd=[];this.half=0;this.free(1);
+    if(two&&ev.t-f.t<.3){this.together++;if(!this.over)this.ui.together(f.n,n[i],this)}
+    return 'hit';
   }
   // the ear reports a pressed key
   key(ev){
@@ -223,7 +266,11 @@ class Game{
       this.ui.freed(n,good,this);
     }
     this.ghost=null;this.late=0;
-    const t=this.titles.find(t=>t.at===this.i);if(t&&!quiet)this.ui.title(t.title);
+    if(quiet)return this.ui.progress(this.i,this.notes.length);
+    // a new verse, or a while without a mistake, brings a lost heart back
+    const t=this.titles.find(t=>t.at===this.i),again=this.moving&&this.hearts>1&&this.left<this.hearts&&(t||this.back&&this.freed%this.back===0);
+    if(again){this.left++;this.ui.hearts(this.left,this.hearts)}
+    if(t)this.ui.title(t.title+(again?': a heart is back':''));else if(again)this.ui.title('A heart is back!');
     this.ui.progress(this.i,this.notes.length);
   }
   // a wrong key, or a bird that Muning reached (ev is null)
@@ -233,9 +280,12 @@ class Game{
     if(ev)this.see(ev.note);
     this.ui.wrong(n,ev?ev.note:null,this.tries[this.i],this);
     if(!this.moving)return;
-    if(this.hearts){this.left--;this.ui.hearts(this.left,this.hearts)}
+    this.lost++;if(this.hearts){this.left--;this.ui.hearts(this.left,this.hearts)}
     if(this.left<=0){this.finish(false);return}
-    if(!ev){const st=this.stage;st.fly.push({x:GATE*st.S,y:st.y(n),color:'#8a93a8',t0:this.time,life:1.1,dx:1.4,h:.9});this.i++;this.late=0;this.ui.progress(this.i,this.notes.length)}
+    if(!ev){
+      // both birds of a moment go together and cost one heart
+      const st=this.stage;do{st.fly.push({x:GATE*st.S,y:st.y(this.notes[this.i]),color:'#8a93a8',t0:this.time,life:1.1,dx:1.4,h:.9});this.i++}while(this.hands&&this.i<this.notes.length&&this.notes[this.i].mo===n.mo);
+      this.late=0;this.ui.progress(this.i,this.notes.length)}
     this.hold=1.1;                                  // a short rest after losing a heart
     const nx=this.notes[this.i];if(nx&&nx.x-this.cam<GATE+5)this.cam=Math.min(this.cam,nx.x-GATE-5);
   }
