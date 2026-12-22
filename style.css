@@ -180,6 +180,7 @@ details{border-top:2px solid var(--wire);padding:8px 0}summary{font-weight:800;m
 @media(min-height:560px) and (min-width:600px){#veil{place-items:center}}
 #sheet{width:100%;max-width:460px;max-height:100%;overflow-y:auto;background:#fff;border:3px solid var(--ink);border-radius:8px 8px 22px 22px;padding:20px 18px 18px;outline:0}
 #sheet>*+*{margin-top:14px}
+#sheet>label:not(.tick){display:block}
 #sheet .big{font-size:27px;line-height:1.15}
 #sheet .mid{text-align:center}
 #sheet .btns+label{display:block;margin-top:22px}

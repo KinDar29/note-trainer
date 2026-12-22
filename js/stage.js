@@ -241,7 +241,8 @@ class Game{
     if(j!==i){for(const a of [n,this.keys]){const q=a[i];a[i]=a[j];a[j]=q}const q=this.tries[i];this.tries[i]=this.tries[j];this.tries[j]=q}
     if(ev.wrong){this.odd=[ev.note];this.lose(ev);return 'wrong'}
     const f=this.first,two=f&&f.mo===mo;this.first={mo,t:ev.t,n:n[i]};this.odd=[];this.half=0;this.free(1);
-    if(two&&ev.t-f.t<.3){this.together++;if(!this.over)this.ui.together(f.n,n[i],this)}
+    // an octave or a twelfth takes the ear a little longer, so it gets more time to count as one
+    if(two&&ev.t-f.t<([12,19,24,28,31].includes(Math.abs(n[i].m-f.n.m))?.55:.3)){this.together++;if(!this.over)this.ui.together(f.n,n[i],this)}
     return 'hit';
   }
   // the ear reports a pressed key

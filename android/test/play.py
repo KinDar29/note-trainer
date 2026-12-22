@@ -118,7 +118,7 @@ if chrome < 80:
     # a WebView this old cannot run the game: it must say so instead of staying blank
     check('old WebView: shows how to update', 'Update needed' in p.js('document.body.innerText'))
     out('RESULT', 'FAILED ' + ', '.join(bad) if bad else 'OK'); sys.exit(1 if bad else 0)
-check('game starts', p.js('window.NoteAdventure&&NoteAdventure.version') == '2.1.0')
+check('game starts', p.js('window.NoteAdventure&&NoteAdventure.version') == '2.2.0')
 check('own typeface loads', p.wait("document.fonts.check('700 20px Grandstander')"))
 check('page is secure', p.js('window.isSecureContext'))
 check('no internet permission', 'android.permission.INTERNET' not in sh(f'dumpsys package {PKG}'))
@@ -169,6 +169,57 @@ def song(sid, gap, over):
 r = song('twinkle', .5, .04); check('hears a song at 2 notes a second', r['freed'] >= r['of'] - 1)
 r = song('rooftop', .36, .03); check('hears a song at 2.8 notes a second', r['freed'] >= r['of'] - 3)
 
+# ------------------------------------------------ two hands
+for lv in ('15-3', '16-1', '15-4'):
+    p.js(f"document.querySelector('#nav [data-t=quest]').click();document.querySelector('.lv[data-id=\"{lv}\"]').click();document.getElementById('st').click()")
+    p.wait("NoteAdventure.round&&NoteAdventure.round.hands&&!NoteAdventure.round.paused"); time.sleep(1.2); shot('08-hands-' + lv)
+    r = p.js('robot2(.3,60)'); out(f'two hands, level {lv}:', json.dumps(r))
+    check(f'hears two hands in level {lv}', r['over'] and r['first'] >= r['of'] * .95 and r['again'] <= r['of'] * .1)
+    time.sleep(1.6); p.js('goBack()'); time.sleep(.3)
+    if p.js("!document.getElementById('play').hidden"): p.js('goBack()'); time.sleep(.3)
+
+# ------------------------------------------------ a MIDI file from the phone, through Android's own file picker
+
+
+def midi():
+    """Two tracks: a tune for the right hand and long notes for the left."""
+    def track(name, notes):
+        b = bytes([0, 255, 3, len(name)]) + name.encode()
+        for m, d in notes:
+            b += bytes([0, 144, m, 80]) + bytes([128 | d * 96 >> 7, d * 96 & 127, 128, m, 0])
+        b += bytes([0, 255, 47, 0])
+        return b'MTrk' + len(b).to_bytes(4, 'big') + b
+    r = [(64, 1), (64, 1), (65, 1), (67, 1), (67, 1), (65, 1), (64, 1), (62, 1), (60, 1), (60, 1), (62, 1), (64, 1), (64, 2), (62, 2)]
+    return b'MThd' + bytes([0, 0, 0, 6, 0, 1, 0, 2, 0, 96]) + track('Right', r) + track('Left', [(48, 4), (55, 4), (52, 4), (43, 4)])
+
+
+open(f'{OUT}/note-test.mid', 'wb').write(midi())
+adb('push', f'{OUT}/note-test.mid', '/sdcard/Download/note-test.mid')
+sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/note-test.mid')
+sh('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(2)
+p.js("document.querySelector('#nav [data-t=songs]').click();document.querySelector('.tile[data-g=me]').click()"); time.sleep(.4)
+p.js("document.getElementById('m3').click()"); time.sleep(4); shot('08e-file-picker')
+top = sh("dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity|ResumedActivity' | head -2")
+check('Android shows its file picker', 'documentsui' in top.lower(), top)
+found = tap_text(r'(?i)text="note-test\.mid"', 2)
+if not found:
+    # the list of places is behind the menu button at the top left
+    tap_text(r'(?i)content-desc="(show roots|open navigation drawer|[^"]*roots[^"]*)"', 2); time.sleep(1.5); shot('08f-places')
+    tap_text(r'(?i)text="downloads?"', 2); time.sleep(2.5); shot('08g-downloads'); found = tap_text(r'(?i)text="note-test\.mid"', 3)
+if found:
+    check('the app reads the chosen file', p.wait("document.getElementById('mr')", 12)); time.sleep(.6); shot('08h-midi')
+    out('hands:', p.js("[...document.querySelectorAll('#sheet select')].map(s=>s.selectedOptions[0].text).join(' / ')"))
+    p.js("document.getElementById('y').click();document.getElementById('y').click()"); time.sleep(.6)
+    check('keeps the song from the file', p.js("JSON.parse(localStorage.getItem('nt_own')).map(s=>s.count+'+'+s.l.split(' ').length).join()") == '14+4', p.js("localStorage.getItem('nt_own')"))
+    p.js("document.querySelector('#hd [data-v=b]').click();document.getElementById('a1').click()"); p.wait("NoteAdventure.round&&!NoteAdventure.round.paused"); time.sleep(1); shot('08i-midi-song')
+    r = p.js('robot2(.3,40)'); out('song from the file:', json.dumps(r)); check('plays the song from the file', r['over'] and r['first'] >= r['of'] - 1)
+    time.sleep(1.5); p.js('goBack()'); time.sleep(.3)
+    if p.js("!document.getElementById('play').hidden"): p.js('goBack()'); time.sleep(.3)
+else:
+    out('SKIP the file was not in the list of this emulator'); sh('input keyevent KEYCODE_BACK'); time.sleep(1.5); launch(); time.sleep(1)
+    p.js("document.getElementById('veil').hidden||goBack()")
+own = p.js("JSON.parse(localStorage.getItem('nt_own')||'[]').length")
+
 # ------------------------------------------------ the band, and a song of one's own
 p.js("document.querySelector('#nav [data-t=songs]').click()"); time.sleep(.4); shot('08a-styles')
 p.js("document.querySelector('.tile[data-g=rock]').click();document.querySelector('.song[data-id=punk]').click();document.getElementById('a4').click()"); time.sleep(7); shot('08b-band')
@@ -179,7 +230,7 @@ p.wait("NoteAdventure.round&&NoteAdventure.round.type==='write'&&!NoteAdventure.
 for m in (64, 62, 60, 62, 64): p.js(f'press({m},.3)'); time.sleep(.6)
 time.sleep(.6); got = p.js("NoteAdventure.round.keys.join(' ')"); check('writes down a song played once', got == '64 62 60 62 64', got); shot('08c-my-song')
 p.js("document.getElementById('fin').click();document.getElementById('y').click()"); time.sleep(.5)
-check('keeps the song', p.js("JSON.parse(localStorage.getItem('nt_own')).length") == 1); shot('08d-saved'); p.js("document.getElementById('cl').click()")
+check('keeps the song', p.js("JSON.parse(localStorage.getItem('nt_own')).length") == own + 1); shot('08d-saved'); p.js("document.getElementById('cl').click()")
 
 p.js("document.querySelector('#nav [data-t=nonstop]').click()"); time.sleep(.3); shot('09-nonstop-menu'); p.js("document.getElementById('ns').click()")
 p.wait("NoteAdventure.round&&NoteAdventure.round.type==='nonstop'&&!NoteAdventure.round.paused")

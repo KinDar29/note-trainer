@@ -231,7 +231,8 @@ class NoteEar{
         if(own>.03){
           const near=[];for(let n=w-5;n<=w+5;n++)if(n!==w&&!all.includes(n)){const f=this.freq(n);near.push([this.rest(x,gR.concat(f)),n,f])}
           let br=.35;for(const c of near.sort((a,b)=>a[0]-b[0]).slice(0,3)){const r=left(c[2],c[0]);if(r<br&&r<own*.6){br=r;alt=c[1]}}
-          if(alt!==null){ok=false;sure=br<own*.4&&own>.08}
+          // (an older note that is still fading says nothing against an octave)
+          if(alt!==null&&!(under&&!plain&&!jump&&old.includes(alt))){ok=false;sure=br<own*.4&&own>.08}
         }
       }
       if(sure&&!old.includes(alt)&&this.since!==undefined&&t-this.since>.09&&force>=0){

@@ -33,6 +33,20 @@
     const r = NoteAdventure.round, k = r.keys.slice(); k.forEach(note);
     k.forEach((m, i) => press(m, k[i + 1] === m ? gap * .55 : gap + over, .2 + i * gap)); return k.length * gap;
   };
+  // plays a round for two hands: every moment `gap` seconds after the last one was heard; answers how it went
+  window.robot2 = (gap, secs) => new Promise(done => {
+    const r = NoteAdventure.round, t0 = performance.now(); let mo = -1, at = 0, again = 0, wrong = 0; [...new Set(r.keys)].forEach(note);
+    const lose = r.lose.bind(r); r.lose = ev => { wrong++; return lose(ev); };
+    const id = setInterval(() => {
+      const now = performance.now(), w = r.wants();
+      if (r.over || now - t0 > secs * 1000) { clearInterval(id); done({ seconds: +((now - t0) / 1000).toFixed(1), freed: r.freed, first: r.clean, of: r.notes.length, over: r.over, again, wrong, together: r.together, pairs: r.pairs }); return; }
+      if (!w) return;
+      if (w.mo !== mo) { mo = w.mo; at = now + gap * 1000; return; }
+      if (now < at) return;
+      if (at < now - 900) again += w.want.length;
+      if (at) { for (const n of r.notes.slice(r.i, r.i + 2)) if (n.mo === mo) press(n.m, Math.min(1.4, Math.max(.3, n.dur * gap * 1.3)), Math.random() * .05); at = now + 1400; }
+    }, 15);
+  });
   // plays each bird a moment after it can be seen, for `secs` seconds
   window.robot = (think, secs) => new Promise(done => {
     const r = NoteAdventure.round, t0 = performance.now(); let last = -1, since = 0, key = 0; [...new Set(r.keys)].forEach(note);

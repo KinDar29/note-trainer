@@ -48,7 +48,7 @@ function read(u){
   for(const x of list){
     x.notes.sort((a,b)=>a.beat-b.beat||a.m-b.m);
     x.kind=KIND[(x.prog||0)>>3];const same=list.filter(y=>y.track===x.track).length>1;
-    x.name=x.track&&!same?x.track:x.track&&x.track!==title?x.track+', '+x.kind:x.kind;
+    x.name=x.track&&(!same||x.track.toLowerCase().includes(x.kind.toLowerCase()))?x.track:x.track&&x.track!==title?x.track+', '+x.kind:x.kind;
     x.avg=x.notes.reduce((a,n)=>a+n.m,0)/x.notes.length;
   }
   // two parts of the same name get numbers

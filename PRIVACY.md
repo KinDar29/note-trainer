@@ -12,6 +12,10 @@ The microphone is on only while you play. It turns off when you go back to the m
 
 When you add your own song by playing it, the game saves the names and lengths of the notes, not the sound.
 
+## Files
+
+"Open a MIDI file" shows the file picker of Android. The game can read only the one file you choose there. It takes the notes from it and saves them as one of your songs on the device. The app has no permission to look at your other files.
+
 ## What stays on the device
 
 These are saved in the app's own storage, on that phone or tablet only:

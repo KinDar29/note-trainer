@@ -41,8 +41,8 @@ android {
         minSdk = 24
         targetSdk = 36
         // Google Play needs a higher versionCode for every upload.
-        versionCode = 3
-        versionName = "2.1.0"
+        versionCode = 4
+        versionName = "2.2.0"
     }
 
     // The permanent key is never in this repository. Set these variables to get

@@ -446,9 +446,14 @@ $('who').onclick=()=>go('nest');
 let toastT=0;function toast(t){let b=$('toast');if(!b){b=document.createElement('div');b.id='toast';b.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#1b2a49;color:#fff;font-weight:700;padding:11px 18px 8px;border-radius:8px;max-width:92vw;text-align:center;z-index:9';b.setAttribute('role','status');document.body.append(b)}b.textContent=t;b.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>b.hidden=true,2600)}
 
 // ---------------------------------------------------------------- the quest map
-const furthest=()=>L.list.reduce((a,l)=>prog.stars[l.id]?Math.max(a,l.pos):a,-1);
-// the next two levels are always open, so nobody gets stuck on one
-const open=l=>set.unlock||l.pos<=furthest()+2;
+// how far the player has come along the path, without counting levels that were reached by a jump
+const furthest=()=>L.list.reduce((a,l)=>prog.stars[l.id]&&l.pos<=a+2?l.pos:a,-1);
+// The next two levels are always open, so nobody gets stuck on one. The first level of every place is
+// open too, and from there the place opens step by step.
+function open(l){
+  if(set.unlock||l.pos<=furthest()+2)return true;
+  const ls=L.WORLDS[l.world].levels,done=ls.reduce((a,x,k)=>prog.stars[x.id]?k:a,-1);return ls.indexOf(l)<=(done<0?0:done+2);
+}
 const nextLevel=()=>L.list.find(l=>!prog.stars[l.id]&&l.pos<=furthest()+2)||L.list.find(l=>!prog.stars[l.id]);
 function houseSvg(l,ok){
   const st=prog.stars[l.id]||0,wall=!ok?'#c9d5e6':st?'#ffc531':'#fff',roof=!ok?'#93a4bf':A.SCENES[L.WORLDS[l.world].id].accent,hole=ok?'#1b2a49':'#7f90ad';
@@ -555,14 +560,17 @@ function nameSheet(q,done,more){
 // letters with spaces between them: C D E- F/ G5 Bb. Do Re Mi works too.
 const DO={do:'C',re:'D',mi:'E',fa:'F',so:'G',sol:'G',la:'A',ti:'B',si:'B'};
 function readNotes(text,home=60){
-  const out=[];let last=home;
+  const out=[];let last=null;
+  const cost=k=>(last===null?0:Math.abs(k-last))-(k>=home&&k<home+12?4.5:0);
   for(const w0 of text.replace(/[\u2013\u2014]/g,'-').split(/[\s,|]+/)){
     if(!w0)continue;let w=w0;const so=/^(sol|do|re|mi|fa|so|la|ti|si)(?![a-z])/i.exec(w);if(so)w=DO[so[1].toLowerCase()]+w.slice(so[1].length);
     const m=/^([A-Ga-g]|[Rr](?=$|[-\/:]))([#b\u266f\u266d]?)(\d?)(-*|\/|:\d*\.?\d+(?:\/\d+)?)$/.exec(w);if(!m)return {bad:w0};
     const len=m[4]===''?1:m[4]==='/'?.5:m[4][0]===':'?m[4].slice(1).split('/').reduce((a,b)=>a/b):1+m[4].length;if(!(len>0&&len<=(/r/i.test(m[1])?64:8)))return {bad:w0};
     const d=len===1?'':':'+(/^:.*\//.test(m[4])?m[4].slice(1):len);if(/r/i.test(m[1])){out.push('R'+d);continue}
     const semi={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1].toUpperCase()]+(/[#\u266f]/.test(m[2])?1:/[b\u266d]/.test(m[2])?-1:0);
-    let k;if(m[3])k=semi+12*(+m[3]+1);else{k=semi+home;while(k-last>6)k-=12;while(last-k>6)k+=12;if(!out.length)k=semi+home}
+    let k;if(m[3])k=semi+12*(+m[3]+1);
+    // no number: the closest one, but rather inside the octave that starts at home (C G is a step up, not down)
+    else k=[-12,0,12,24].map(o=>semi+home+o).reduce((a,b)=>cost(b)<cost(a)?b:a);
     if(k<36||k>96)return {bad:w0};last=k;out.push(spell(k)+d);
   }
   return {n:out.join(' '),count:out.filter(x=>x[0]!=='R').length};
@@ -575,8 +583,9 @@ function typeSheet(id){
   $('y').onclick=()=>{const r=look();if(r.bad||!r.count){if(!r.bad)$('tn').textContent='Type a few notes first.';return}if(r.count>800){$('tn').textContent='That is more than 800 notes. Please make it shorter.';return}nameSheet({...(s||{}),id,n:r.n,l:r.l},()=>{shut();go2('me')})};
 }
 // ---- a MIDI file from this device: choose which part each hand plays
+let picker=null;                                    // kept, or the browser may forget it while the file is chosen
 function pickMidi(){
-  const i=document.createElement('input');i.type='file';if(!window.NoteApp)i.accept='.mid,.midi,.kar,audio/midi,audio/x-midi';
+  const i=picker=document.createElement('input');i.type='file';if(!window.NoteApp)i.accept='.mid,.midi,.kar,audio/midi,audio/x-midi';
   i.onchange=async()=>{
     const f=i.files&&i.files[0];if(!f)return;let r=null;
     try{if(f.size<3e6)r=Midi.read(new Uint8Array(await f.arrayBuffer()))}catch(e){}
@@ -649,7 +658,7 @@ function drawGrown(){
   const tk=(id,t,v)=>`<label class="tick"><input type="checkbox" id="${id}"${v?' checked':''}> ${t}</label>`;
   $('t-grown').innerHTML=`<h3>Notes that need practice</h3><div class="stack"><p>${weak.length?weak.map(([m,s])=>`<b>${keyName(+m)}${Math.floor(m/12)-1}</b> missed ${s.w} of ${s.r+s.w}`).join('<br>'):'None yet.'}</p>
   <div class="row"><select id="rg" aria-label="Range"><option value="60,79">Treble, C4 to G5</option><option value="48,60">Bass, C3 to C4</option><option value="48,84">Both clefs, C3 to C6</option><option value="36,96">All 61 keys</option></select></div>${tk('sh','Sharps and flats',false)}<button class="key" id="pr">Free practice</button></div>
-  <h3>So the game hears well</h3><div class="stack"><ul class="tips"><li>Put the phone or tablet close to the keyboard's speaker, and turn the volume up a little.</li><li>Choose a piano sound. Electric piano, organ and strings are harder to tell apart.</li><li>Turn off rhythm, sustain and Transpose.</li><li>Lift each finger when the next key goes down. Holding many keys together confuses the game.</li></ul></div>
+  <h3>So the game hears well</h3><div class="stack"><ul class="tips"><li>Put the phone or tablet close to the keyboard's speaker, and turn the volume up a little.</li><li>Choose a piano sound. Electric piano, organ and strings are harder to tell apart.</li><li>Turn off rhythm, sustain and Transpose.</li><li>With one hand, lift each finger when the next key goes down. With two hands, hold only the long notes.</li></ul></div>
   <h3>Settings</h3><div class="stack">${tk('s1','Accept the right letter in any octave',set.any)}${tk('s2','Open every quest level',set.unlock)}${tk('s3','Say Do, Re, Mi instead of C, D, E',set.solfa)}
   <label>Microphone sensitivity <small>(move right if soft notes are missed)</small><input type="range" id="sn" min="1" max="100" value="${set.sens}"></label>
   <button class="key" id="sc">Test the microphone</button></div>
@@ -660,7 +669,7 @@ function drawGrown(){
   <div class="row"><select id="pf" aria-label="Saved calibrations"><option value="">${Object.keys(profiles).length?'Load a saved one':'Nothing saved yet'}</option>${Object.keys(profiles).map(k=>`<option${k===active?' selected':''}>${esc(k)}</option>`).join('')}</select><button class="plain" id="pd">Delete</button><button class="plain" id="cc">Clear</button></div></div>
   <h3>Backup, or move to another device</h3><div class="stack"><p class="note">The code holds stars, gems, scores, your own songs and calibration. Make it here, then paste it on the other device and tap Restore.</p><textarea id="bk" rows="3" aria-label="Backup code"></textarea><div class="row"><button class="key" id="b1">Make the code</button><button class="key" id="b2">Restore</button></div></div>
   <h3>Start over</h3><div class="stack"><button class="plain" id="rs">Erase stars, gems and scores</button></div>
-  <h3>Privacy</h3><div class="stack"><p>Note Adventure collects nothing. The microphone sound is checked on this device, at that moment, to tell which key was pressed. It is never recorded, stored or sent. Stars, scores, the nickname and the notes of your own songs stay on this device. There are no ads, accounts or purchases.</p><p class="note">Full policy: github.com/KinDar29/note-trainer/blob/android-app/PRIVACY.md</p></div>
+  <h3>Privacy</h3><div class="stack"><p>Note Adventure collects nothing. The microphone sound is checked on this device, at that moment, to tell which key was pressed. It is never recorded, stored or sent. When you open a MIDI file, the game reads only that file and keeps its notes. Stars, scores, the nickname and the notes of your own songs stay on this device. There are no ads, accounts or purchases.</p><p class="note">Full policy: github.com/KinDar29/note-trainer/blob/android-app/PRIVACY.md</p></div>
   <h3>About</h3><div class="stack"><p class="note">Version ${VERSION}. The songs of the bird bands were written for this game, and the bands are made up. All other melodies are traditional or by composers whose works are in the public domain. Typeface: Grandstander. Music symbols: from a font by Steinberg. Both are used under the SIL Open Font License 1.1.</p></div>`;
   const bind=(id,k)=>$(id).onchange=()=>{set[k]=$(id).checked;save('nt_set',set)};bind('s1','any');bind('s2','unlock');bind('s3','solfa');
   $('sn').onchange=()=>{set.sens=+$('sn').value;save('nt_set',set)};
@@ -692,7 +701,7 @@ function restore(text){
   if(d.stats&&typeof d.stats==='object'){const o={};for(const [k,s] of Object.entries(d.stats))if(num(+k,21,108)&&s&&num(s.r,0,1e7)&&num(s.w,0,1e7))o[k]={r:s.r,w:s.w};stats=o;save('nt_stats',stats)}
   if(d.set&&typeof d.set==='object'){for(const k of ['any','unlock','solfa'])if(typeof d.set[k]==='boolean')set[k]=d.set[k];if(num(d.set.sens,1,100))set.sens=d.set.sens;save('nt_set',set)}
   if(Array.isArray(d.own)){
-    const notes=t=>typeof t==='string'&&t.length<12000&&t.split(' ').every(w=>/^([A-G][#b]?\d|R)(:\d*\.?\d+(\/\d+)?)?$/.test(w)),good=s=>s&&/^me\w{1,20}$/.test(s.id)&&typeof s.t==='string'&&notes(s.n)&&(!s.l||notes(s.l))&&num(s.bpm,30,220);
+    const notes=t=>typeof t==='string'&&t.length<12000&&S.read(t).every(n=>n.dur>0&&n.dur<65)&&t.split(' ').every(w=>/^([A-G][#b]?\d|R)(:\d*\.?\d+(\/\d+)?)?$/.test(w)),good=s=>s&&/^me\w{1,20}$/.test(s.id)&&typeof s.t==='string'&&notes(s.n)&&(!s.l||notes(s.l))&&num(s.bpm,30,220);
     for(const s of d.own.filter(good).slice(0,200)){const n=S.count(s.n);if(!n||own.some(x=>x.id===s.id))continue;own.push({id:s.id,t:s.t.slice(0,40),by:'You',lv:num(s.lv,1,5)?Math.floor(s.lv):2,bar:num(s.bar,1,8)?s.bar:4,bpm:s.bpm,n:s.n,...(s.l?{l:s.l}:{}),count:n,clef:clefFor(S.keys(s.n))})}
     keepOwn();for(const s of own)if(d.prog&&d.prog.songs&&num(d.prog.songs[s.id],1,3))prog.songs[s.id]=Math.floor(d.prog.songs[s.id]);
     for(const s of own)for(const h of ['l','b']){const v=d.prog&&d.prog.hands&&d.prog.hands[h]&&d.prog.hands[h][s.id];if(num(v,1,3))prog.hands[h][s.id]=Math.floor(v)}keep();

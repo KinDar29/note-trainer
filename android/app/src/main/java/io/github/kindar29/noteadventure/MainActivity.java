@@ -26,6 +26,7 @@ import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -51,10 +52,12 @@ public final class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String HOME = "https://" + HOST + "/index.html";
     private static final int ASK_MIC = 1;
+    private static final int PICK_FILE = 2;
 
     private FrameLayout frame;
     private WebView web;
     private PermissionRequest micRequest;
+    private ValueCallback<Uri[]> fileRequest;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -117,7 +120,7 @@ public final class MainActivity extends Activity {
         web.setBackgroundColor(getColor(R.color.ink));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setWebViewClient(new Files());
-        web.setWebChromeClient(new Microphone());
+        web.setWebChromeClient(new Requests());
         web.addJavascriptInterface(new Bridge(), "NoteApp");
         frame.addView(web, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -158,6 +161,7 @@ public final class MainActivity extends Activity {
             if (view == web) {
                 web = null;
                 micRequest = null;
+                fileRequest = null;
                 if (!isFinishing() && !isDestroyed()) start();
             }
             return true;
@@ -178,8 +182,8 @@ public final class MainActivity extends Activity {
         return "text/plain";
     }
 
-    // ------------------------------------------------------------ microphone
-    private final class Microphone extends WebChromeClient {
+    // ------------------------------------------------------------ microphone, and a file to open
+    private final class Requests extends WebChromeClient {
         @Override
         public void onPermissionRequest(PermissionRequest r) {
             boolean ours = HOST.equals(r.getOrigin().getHost())
@@ -198,6 +202,37 @@ public final class MainActivity extends Activity {
         public void onPermissionRequestCanceled(PermissionRequest r) {
             if (r == micRequest) micRequest = null;
         }
+
+        /**
+         * "Open a MIDI file" shows Android's own file picker. The app needs no permission for it
+         * and can read only the one file that is chosen there.
+         */
+        @Override
+        public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> done, FileChooserParams params) {
+            if (fileRequest != null) fileRequest.onReceiveValue(null);
+            fileRequest = done;
+            // many phones do not know the type of .mid files, so every file can be picked
+            Intent pick = new Intent(Intent.ACTION_GET_CONTENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+            try {
+                startActivityForResult(pick, PICK_FILE);
+                return true;
+            } catch (ActivityNotFoundException e) {
+                Log.w(TAG, "No file picker", e);
+                fileRequest = null;
+                return false;
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        ValueCallback<Uri[]> r = fileRequest;
+        if (code != PICK_FILE || r == null) return;
+        fileRequest = null;
+        Uri u = result == RESULT_OK && data != null ? data.getData() : null;
+        r.onReceiveValue(u != null && "content".equals(u.getScheme()) ? new Uri[]{u} : null);
     }
 
     @Override
