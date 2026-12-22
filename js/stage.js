@@ -235,12 +235,15 @@ class Game{
   // two hands: one of the wanted keys was heard, or a wrong one
   hand(ev){
     if(this.over||this.paused||this.listen||this.i>=this.notes.length)return null;
-    this.quiet=0;const n=this.notes,i=this.i,mo=n[i].mo,m=ev.wrong?ev.want:ev.note;
+    this.quiet=0;const n=this.notes,i=this.i,mo=n[i].mo,m=ev.want===undefined?ev.note:ev.want;
     // the birds of a moment may leave in any order: the one meant now comes first
     let j=i;while(j<n.length&&n[j].mo===mo&&n[j].m!==m)j++;if(j>=n.length||n[j].mo!==mo)return null;
     if(j!==i){for(const a of [n,this.keys]){const q=a[i];a[i]=a[j];a[j]=q}const q=this.tries[i];this.tries[i]=this.tries[j];this.tries[j]=q}
-    if(ev.wrong){this.odd=[ev.note];this.lose(ev);return 'wrong'}
-    const f=this.first,two=f&&f.mo===mo;this.first={mo,t:ev.t,n:n[i]};this.odd=[];this.half=0;this.free(1);
+    // one wrong key costs one heart, even if it is named twice while it rings on
+    if(ev.wrong){if(this.moving&&this.hold>.3)return null;this.lose(ev);return 'wrong'}
+    if(ev.octave&&!this.anyOctave){this.shakeT=this.time;this.see(ev.note);this.ui.octave(n[i],ev.note);return 'octave'}
+    const f=this.first,two=f&&f.mo===mo;this.first={mo,t:ev.t,n:n[i]};this.odd=ev.octave?[ev.note]:[];   // (what really rings on)
+    this.half=0;this.free(1);
     // an octave or a twelfth takes the ear a little longer, so it gets more time to count as one
     if(two&&ev.t-f.t<([12,19,24,28,31].includes(Math.abs(n[i].m-f.n.m))?.55:.3)){this.together++;if(!this.over)this.ui.together(f.n,n[i],this)}
     return 'hit';

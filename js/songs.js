@@ -498,7 +498,10 @@ const NAME=['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'];
 function join(r,l){
   const all=r.map(n=>({...n,hand:'r',clef:'treble'})).concat(l.map(n=>({...n,hand:'l',clef:'bass'}))).sort((a,b)=>a.beat-b.beat||a.m-b.m);
   let k=-1,at=-1;for(const n of all){if(n.beat>at+.02){k++;at=n.beat}else n.beat=at;n.mo=k}
-  all.sort((a,b)=>a.mo-b.mo||a.m-b.m);let next=null;for(let i=all.length-1;i>=0;i--){const n=all[i],last=i+1===all.length||all[i+1].mo!==n.mo;if(last)next=i+1<all.length?all[i+1].beat-n.beat:n.dur;n.gap=last?next:0}
+  all.sort((a,b)=>a.mo-b.mo||a.m-b.m);
+  // two hands can't press the same key: the right one keeps it
+  for(let i=all.length-1;i>0;i--)if(all[i].mo===all[i-1].mo&&all[i].m===all[i-1].m)all.splice(all[i].hand==='l'?i:i-1,1);
+  let next=null;for(let i=all.length-1;i>=0;i--){const n=all[i],last=i+1===all.length||all[i+1].mo!==n.mo;if(last)next=i+1<all.length?all[i+1].beat-n.beat:n.dur;n.gap=last?next:0}
   all.beats=Math.max(r.beats||0,l.beats||0);return all;
 }
 const both=id=>join(parse(id),left(id));

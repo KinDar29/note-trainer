@@ -90,9 +90,10 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolli
 @media(min-width:600px) and (min-height:500px){.tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
 .tile:active .art{transform:translateY(3px)}
 .tile b{display:block;font-size:16px}
-.tile em,.song em{font-style:normal;font-weight:800;font-size:13px;line-height:1;background:var(--mango);border:2px solid var(--ink);border-radius:6px;padding:3px 6px 1px;white-space:nowrap}
+.tile em,.song em,.sign em{font-style:normal;font-weight:800;font-size:13px;line-height:1;background:var(--mango);border:2px solid var(--ink);border-radius:6px;padding:3px 6px 1px;white-space:nowrap}
 .tile em{position:absolute;top:-8px;right:-4px}
-.song em{font-size:12px;padding:2px 5px 0;margin-left:3px}
+.song em,.sign em{font-size:12px;padding:2px 5px 0;margin-left:3px}
+.sign em{vertical-align:4px}
 .shelf{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 .shelf button{flex:none;width:44px;height:44px;display:grid;place-items:center;font-size:24px;margin-left:-8px}
 .shelf .art{flex:none;width:66px;height:52px;display:grid;place-items:center;border:2.5px solid var(--ink);border-radius:8px}

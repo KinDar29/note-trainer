@@ -29,6 +29,8 @@ function upgrade(p){
 const keep=()=>save('nt_prog',prog);
 // "New" marks are for players who knew the game before these songs came
 let marks=load('nt_marks',null);if(marks===null){marks=prog.notes>0;save('nt_marks',marks)}
+// the same for the two places where both hands play
+let newPlaces=load('nt_places',null);if(newPlaces===null){newPlaces=prog.notes>0;save('nt_places',newPlaces)}
 const starSum=()=>Object.values(prog.stars).reduce((a,b)=>a+b,0);
 const player=()=>load('nt_player','')||'Player';
 
@@ -468,7 +470,7 @@ function drawQuest(){
   const rows=l=>l.map(g=>`<div class="goal${g.now>=g.need?' done':''}"><b>${g.t}</b><span class="win">${g.now>=g.need?ic('check'):ic('gem')+g.win}</span><div class="bar"><i style="width:${100*g.now/g.need}%"></i></div></div>`).join(''),wk=weekly();
   const days=prog.days.last&&prog.days.count>1?`<b>${prog.days.count} days in a row</b>`:'';
   const wire=ls=>`<div class="wire"><svg viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3Q200 25 400 3" fill="none" stroke="#1b2a49" stroke-width="2.600" vector-effect="non-scaling-stroke"/></svg>${ls.map(l=>{const ok=open(l),st=prog.stars[l.id]||0;return `<button class="lv${nx&&l.id===nx.id?' next':''}" data-id="${l.id}"${ok?'':' disabled'} aria-label="${esc(l.t)}, ${ok?st+' of 3 stars':'locked'}"><span class="box">${houseSvg(l,ok)}</span><span class="st">${smallStars(st)}</span><span class="nm">${esc(l.t)}</span></button>`}).join('')}</div>`;
-  $('t-quest').innerHTML=`<div id="today"><div class="head"><h3>Today</h3>${days}</div>${rows(d.list)}<div class="head"><h3>This week</h3></div>${rows(wk.list)}</div>`+L.WORLDS.map(w=>`<div class="place" style="background-image:url(&quot;${A.uri(A.scene(w.id)).replace(/"/g,'%22')}&quot;)"><div class="sign"><h2>${w.name}</h2><p>${w.about}</p></div><div class="wires">${wire(w.levels.slice(0,4))}${wire(w.levels.slice(4))}</div></div>`).join('');
+  $('t-quest').innerHTML=`<div id="today"><div class="head"><h3>Today</h3>${days}</div>${rows(d.list)}<div class="head"><h3>This week</h3></div>${rows(wk.list)}</div>`+L.WORLDS.map(w=>`<div class="place" style="background-image:url(&quot;${A.uri(A.scene(w.id)).replace(/"/g,'%22')}&quot;)"><div class="sign"><h2>${w.name}${newPlaces&&w.nw&&!w.levels.some(l=>prog.stars[l.id])?' <em>New</em>':''}</h2><p>${w.about}</p></div><div class="wires">${wire(w.levels.slice(0,4))}${wire(w.levels.slice(4))}</div></div>`).join('');
   $('t-quest').querySelectorAll('.lv').forEach(b=>b.onclick=()=>levelSheet(b.dataset.id));
 }
 function toNext(){const b=document.querySelector('.lv.next');if(b&&furthest()>=0)b.closest('.place').scrollIntoView({block:'center'})}
@@ -507,13 +509,13 @@ function drawSongs(){
 const HAND=[['r','Right hand'],['l','Left hand'],['b','Both hands']];
 function songSheet(id,part){
   const s=S.byId[id],two=S.left(id).length>0,h=two?set.hand:'r',ps=partsOf(id),k=part>ps.length?0:part||0;
-  sheet(`<h2 class="big">${esc(s.t)}</h2><p class="note">${credit(s)}</p>${two?`<div class="pick hd" id="hd" role="group" aria-label="Which hand">${HAND.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v===h}">${t}<span class="st" aria-label="${shelfOf(v)[id]||0} of 3 stars">${smallStars(shelfOf(v)[id]||0)}</span></button>`).join('')}</div>`:''}${ps.length?`<select id="pt" aria-label="Part of the song" style="width:100%"><option value="0">The whole song</option>${ps.map((p,i)=>`<option value="${i+1}"${i+1===k?' selected':''}>Part ${i+1} of ${ps.length}</option>`).join('')}</select>`:''}<label class="tick"><input type="checkbox" id="lt"${letters(id,s.lv<3)?' checked':''}> Show letters</label><div class="btns"><button class="key go wide" id="a1">Play at my own pace</button><button class="key wide" id="a2">Race Muning</button></div><label>Race speed <small id="vv"></small><input type="range" id="v" min="10" max="45" value="${set.race||22}"></label><div class="btns"><div class="btns two"><button class="key" id="a3">Listen</button>${s.ch&&h==='r'&&!k?'<button class="key" id="a4">With the band</button>':s.me?'<button class="key" id="a5">Change</button>':''}</div><button class="plain" id="cl">Close</button></div>`);easy(true);
+  sheet(`<h2 class="big">${esc(s.t)}</h2><p class="note">${credit(s)}</p>${two?`<div class="pick hd" id="hd" role="group" aria-label="Which hand">${HAND.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v===h}">${t}<span class="st" aria-label="${shelfOf(v)[id]||0} of 3 stars">${smallStars(shelfOf(v)[id]||0)}</span></button>`).join('')}</div>`:''}${ps.length?`<select id="pt" aria-label="Part of the song" style="width:100%"><option value="0">The whole song</option>${ps.map((p,i)=>`<option value="${i+1}"${i+1===k?' selected':''}>Part ${i+1} of ${ps.length}</option>`).join('')}</select>`:''}<label class="tick"><input type="checkbox" id="lt"${letters(id,s.lv<3)?' checked':''}> Show letters</label><div class="btns"><button class="key go wide" id="a1">Play at my own pace</button><button class="key wide" id="a2">Race Muning</button></div><label>Race speed <small id="vv"></small><input type="range" id="v" min="10" max="45" value="${set.race||22}"></label><div class="btns"><div class="btns two"><button class="key" id="a3">Listen</button>${s.ch&&!k?'<button class="key" id="a4">With the band</button>':s.me?'<button class="key" id="a5">Change</button>':''}</div><button class="plain" id="cl">Close</button></div>`);easy(true);
   const v=()=>$('v').value/10,sh=()=>$('vv').textContent=v()<1.9?'slow':v()<2.8?'medium':v()<3.7?'fast':'very fast';sh();$('v').oninput=sh;$('v').onchange=()=>{set.race=+$('v').value;save('nt_set',set)};
   if(two)$('hd').querySelectorAll('button').forEach(b=>b.onclick=()=>{set.hand=b.dataset.v;save('nt_set',set);songSheet(id,k)});
   if(ps.length)$('pt').onchange=()=>songSheet(id,+$('pt').value);
   $('lt').onchange=()=>keepLetters(id,$('lt').checked);
   const o={hand:h,part:k};$('a1').onclick=()=>begin(()=>playSong(id,o));$('a2').onclick=()=>{const q={...o,race:true,v:v()};begin(()=>playSong(id,q))};
-  const l=b=>()=>hear(id,()=>{leave();songSheet(id,k)},{scene:sceneOf(s),clef:h==='l'?'bass':s.clef||'treble',band:b,hand:h,cut:cutter(ps[k-1])});
+  const l=b=>()=>hear(id,()=>{leave();songSheet(id,k)},{scene:sceneOf(s),clef:h==='l'&&!b?'bass':s.clef||'treble',band:b,hand:b?'r':h,cut:cutter(ps[k-1])});
   $('a3').onclick=l(false);if($('a4'))$('a4').onclick=l(true);if($('a5'))$('a5').onclick=()=>changeSheet(id);$('cl').onclick=shut;
 }
 

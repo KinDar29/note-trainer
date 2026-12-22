@@ -56,7 +56,7 @@ const WORLDS=[
   {t:'Low Rooftop Rock',k:'song',song:'rooftop',shift:-1,clef:'bass'},
   {t:'Owl eyes',k:'quiz',notes:BASS,n:46,clef:'bass'},
   {t:'Night chase',k:'chase',notes:BASS,n:60,v:2,clef:'bass'}]},
- {key:15,aim:85,id:'bridge',name:'Twin Bridge',about:'Right hand, left hand, both hands',levels:[
+ {key:15,aim:85,nw:1,id:'bridge',name:'Twin Bridge',about:'Right hand, left hand, both hands',levels:[
   {t:'Right, then left',k:'hands',p:'phrase',n:36,letters:1},
   {t:'Take turns',k:'hands',p:'turns',n:36,letters:1},
   {t:'Both together',k:'hands',p:'mirror',n:44,letters:1},
@@ -92,7 +92,7 @@ const WORLDS=[
   {t:'Loch Lomond',k:'song',song:'lomond'},
   {t:'Star of the County',k:'run',song:'star',v:2.5},
   {t:'Harbor chase',k:'chase',notes:ALL,n:70,v:2.5}]},
- {key:16,aim:95,id:'firefly',name:'Firefly River',about:'Two hands that go their own way',levels:[
+ {key:16,aim:95,nw:1,id:'firefly',name:'Firefly River',about:'Two hands that go their own way',levels:[
   {t:'Two for one',k:'hands',p:'half',n:46,letters:1},
   {t:'Twinkle',k:'duet',song:'twinkle',letters:1},
   {t:'Swap the long note',k:'hands',p:'swap',n:48,letters:1},

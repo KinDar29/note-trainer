@@ -207,7 +207,12 @@ if not found:
     tap_text(r'(?i)content-desc="(show roots|open navigation drawer|[^"]*roots[^"]*)"', 2); time.sleep(1.5); shot('08f-places')
     tap_text(r'(?i)text="downloads?"', 2); time.sleep(2.5); shot('08g-downloads'); found = tap_text(r'(?i)text="note-test\.mid"', 3)
 if found:
-    check('the app reads the chosen file', p.wait("document.getElementById('mr')", 12)); time.sleep(.6); shot('08h-midi')
+    # a tap can be lost while the picker is still moving
+    for _ in range(3):
+        read = p.wait("document.getElementById('mr')", 6)
+        if read or not tap_text(r'(?i)text="note-test\.mid"', 2): break
+    read = read or p.wait("document.getElementById('mr')", 6)
+    check('the app reads the chosen file', read); time.sleep(.6); shot('08h-midi')
     out('hands:', p.js("[...document.querySelectorAll('#sheet select')].map(s=>s.selectedOptions[0].text).join(' / ')"))
     p.js("document.getElementById('y').click();document.getElementById('y').click()"); time.sleep(.6)
     check('keeps the song from the file', p.js("JSON.parse(localStorage.getItem('nt_own')).map(s=>s.count+'+'+s.l.split(' ').length).join()") == '14+4', p.js("localStorage.getItem('nt_own')"))

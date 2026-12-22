@@ -10,10 +10,11 @@ This branch, `android-app`, holds the Android app. The website is on the branch 
 
 ## What is in it
 
-- 104 levels in 13 places, from two notes to both clefs with sharps and flats
+- 120 levels in 15 places, from two notes to both clefs with sharps and flats
+- Two hands: exercises that teach each hand to go its own way, then songs with the right hand, the left hand and both
 - 141 songs in 11 styles: rock, pop, dance, jazz, Latin, country, sea songs, songs from around the world, Filipino songs, first songs and classics
 - A band with drums, bass and chords that plays along when you listen to a song
-- My songs: play any song once and the game writes it down, or type the notes. It stays on the device
+- My songs: open a MIDI file, play a song once and the game writes it down, or type the notes. It stays on the device
 - Nonstop: song after song, a little faster all the time, until a mistake
 - Star Sprint: as many notes as possible in 60 seconds
 - Daily and weekly quests, stars, gems, badges and ten birds to invite
@@ -27,7 +28,9 @@ This branch, `android-app`, holds the Android app. The website is on the branch 
 | `js/songs.js` | The songs. One line of `note:beats` for each, and the chords for the band |
 | `js/band.js` | The band: drums, bass and chords, made with Web Audio |
 | `js/levels.js` | The places and levels |
-| `js/detector.js` | Hears which key was pressed, even while earlier ones still ring |
+| `js/hands.js` | Exercises for two hands |
+| `js/midi.js` | Reads a MIDI file and picks one line of notes for each hand |
+| `js/detector.js` | Hears which key was pressed, even while earlier ones still ring, or two keys at once |
 | `android/` | The Android app. It carries a copy of the game, so it works without internet |
 | `android/test/` | Installs the app on an emulator and plays it |
 | `store/` | Icon, banner and screenshots for Google Play |
