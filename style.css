@@ -144,6 +144,11 @@ details{border-top:2px solid var(--wire);padding:8px 0}summary{font-weight:800;m
   #say{min-height:48px;grid-template-columns:48px 1fr 28px}#pal svg{width:48px;height:40px}#say p{font-size:18px}
   #piano svg{max-height:min(84px,16vh)}
 }
+/* tablets lying down: the same row, large enough to read from the keyboard */
+@media(orientation:landscape) and (min-height:561px) and (max-height:900px){
+  #foot{padding:10px 18px;gap:22px}#say{grid-template-columns:76px 1fr 38px}#pal svg{width:76px;height:64px}#say p{font-size:26px}#mic{font-size:34px;height:42px}
+  #piano svg{max-height:min(124px,17vh)}#skip{font-size:17px}
+}
 @media(min-height:900px) and (min-width:600px){#say p{font-size:27px}#piano svg{max-height:130px}#piano,#say{max-width:780px}}
 
 /* sheets */
